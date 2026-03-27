@@ -1,0 +1,2819 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>✨ まほうのカードたび ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Kaisei+Opti:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════
+   まほうのカードたび
+   Aesthetic: Magical Girl / Pastel Fantasy
+   ════════════════════════════════════════════ */
+:root{
+  --sky:#fdf0ff;
+  --deep:#fff0fa;
+  --panel:#fffaff;
+  --panel2:#fff5fe;
+  --rim:#f0c0e8;
+  --rim2:#e8a8d8;
+  --pink:#f472b6;
+  --pink2:#ec4899;
+  --rose:#fda4af;
+  --lavender:#c084fc;
+  --lav2:#a855f7;
+  --mint:#6ee7b7;
+  --mint2:#10b981;
+  --sky-blue:#7dd3fc;
+  --sun:#fbbf24;
+  --sun2:#f59e0b;
+  --text:#6b3a6b;
+  --text2:#9d6b9d;
+  --text3:#c4a0c4;
+  --white:#fff;
+  --shadow-pink:0 4px 20px rgba(244,114,182,0.3);
+  --shadow-lav:0 4px 20px rgba(192,132,252,0.3);
+  --shadow-mint:0 4px 20px rgba(110,231,183,0.3);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  background:linear-gradient(135deg,#fce7f3 0%,#f5f3ff 50%,#ecfdf5 100%);
+  color:var(--text);
+  font-family:'Zen Maru Gothic',sans-serif;
+  min-height:100vh;overflow:hidden;user-select:none;
+  cursor:default;
+}
+/* ── BG ── */
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex}
+
+/* ════════ TITLE ════════ */
+#titleScreen{background:linear-gradient(160deg,#fce7f3,#f5f3ff,#ecfdf5)}
+.title-deco{font-size:56px;margin-bottom:8px;animation:floatDeco 3s ease-in-out infinite}
+@keyframes floatDeco{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.title-main{
+  font-family:'Kaisei Opti',serif;font-size:38px;font-weight:700;
+  background:linear-gradient(135deg,#f472b6,#c084fc,#6ee7b7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:6px;letter-spacing:3px;text-align:center;
+  filter:drop-shadow(0 2px 8px rgba(244,114,182,0.4));
+}
+.title-sub{font-size:13px;color:var(--text3);letter-spacing:4px;margin-bottom:36px;text-align:center}
+.title-stars{display:flex;gap:8px;justify-content:center;margin-bottom:28px}
+.title-star{font-size:20px;animation:starSpin 2s ease-in-out infinite}
+.title-star:nth-child(2){animation-delay:.3s}.title-star:nth-child(3){animation-delay:.6s}
+@keyframes starSpin{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(15deg) scale(1.2)}}
+.btn-start{touch-action:manipulation;
+  font-family:'Zen Maru Gothic',sans-serif;font-size:17px;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,var(--pink),var(--lavender));
+  border:none;padding:14px 52px;border-radius:50px;letter-spacing:3px;
+  cursor:pointer;box-shadow:var(--shadow-pink);transition:all .2s;
+  position:relative;overflow:hidden;
+}
+.btn-start::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:.2s}
+.btn-start:hover{transform:scale(1.06) translateY(-2px);box-shadow:0 8px 32px rgba(244,114,182,0.5)}
+.title-lore{margin-top:24px;font-size:13px;color:var(--text3);text-align:center;line-height:1.9;max-width:380px}
+
+/* ════════ MAP SCREEN ════════ */
+#mapScreen{background:linear-gradient(160deg,#fce7f3,#f5f3ff);justify-content:flex-start;padding:18px;overflow-y:auto}
+.map-header{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.map-title{font-family:'Kaisei Opti',serif;font-size:17px;font-weight:700;color:var(--pink2);letter-spacing:2px;display:flex;align-items:center;gap:6px}
+.hud{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hud-item{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
+.hud-val{color:var(--text);font-size:14px}
+.hud-val.hp{color:var(--pink2)}
+.hud-val.gold{color:var(--sun2)}
+.map-hp-bar-wrap{width:120px;background:rgba(244,114,182,0.15);height:8px;border-radius:8px;overflow:hidden;border:1.5px solid rgba(244,114,182,0.3);margin-top:2px}
+.map-hp-bar-fill{height:100%;background:linear-gradient(90deg,var(--rose),var(--pink));border-radius:8px;transition:width .4s}
+.floor-label{font-size:11px;color:var(--text3);letter-spacing:2px;text-align:center;margin-bottom:14px;font-weight:500}
+.map-row-label{font-size:10px;letter-spacing:2px;color:var(--text3);text-align:center;margin-bottom:6px;font-weight:500}
+.map-row-label.current{color:var(--pink);font-weight:700}
+.map-grid{display:flex;flex-direction:column;gap:18px;width:100%;max-width:880px;margin:0 auto}
+.map-row{display:flex;gap:12px;justify-content:center}
+
+/* MAP NODE CARDS */
+.map-node{touch-action:manipulation;
+  width:205px;
+  background:rgba(255,255,255,0.85);
+  border:2px solid var(--rim);
+  border-radius:18px;
+  padding:14px 14px 12px;
+  position:relative;
+  transition:all .22s cubic-bezier(.2,.8,.3,1);
+  overflow:hidden;
+  backdrop-filter:blur(8px);
+  box-shadow:0 2px 12px rgba(244,114,182,0.1);
+}
+.map-node::before{content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.4);pointer-events:none}
+.map-node.available{cursor:pointer;animation:cardBounce 2.5s ease-in-out infinite}
+@keyframes cardBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.map-node.available:hover{transform:translateY(-8px) scale(1.04)!important;box-shadow:0 12px 36px rgba(244,114,182,0.3)}
+.map-node.done{opacity:0.4;filter:grayscale(0.5);cursor:not-allowed}
+.map-node.locked{opacity:0.25;cursor:not-allowed;filter:grayscale(0.7)}
+.node-header{display:flex;align-items:center;gap:10px;margin-bottom:9px;position:relative;z-index:1}
+.node-art{font-size:28px;line-height:1}
+.node-type-name{font-size:13px;font-weight:700}
+.node-sub{font-size:9px;color:var(--text3);margin-top:1px;letter-spacing:.5px}
+.node-divider{height:1.5px;background:linear-gradient(90deg,transparent,var(--rim),transparent);margin-bottom:8px}
+.node-desc{font-size:11px;color:var(--text2);line-height:1.7;margin-bottom:8px}
+.node-tags{display:flex;gap:4px;flex-wrap:wrap}
+.node-tag{font-size:9px;padding:2px 8px;border-radius:12px;font-weight:700;letter-spacing:.5px}
+.node-badge{position:absolute;top:10px;right:10px;font-size:9px;padding:2px 8px;border-radius:10px;font-weight:700;background:linear-gradient(135deg,var(--pink),var(--lavender));color:#fff;box-shadow:0 2px 8px rgba(244,114,182,0.4)}
+.node-done-mark{position:absolute;top:10px;right:10px;font-size:16px;opacity:0.5}
+
+/* type colors */
+.map-node.node-monster{border-color:#fca5a5;background:rgba(255,248,248,0.9)}
+.map-node.node-monster .node-type-name{color:#ef4444}
+.map-node.node-elite{border-color:#d8b4fe;background:rgba(250,245,255,0.9)}
+.map-node.node-elite .node-type-name{color:#9333ea}
+.map-node.node-boss{border-color:#fda4af;background:rgba(255,241,245,0.95)}
+.map-node.node-boss .node-type-name{color:#e11d48}
+.map-node.node-rest{border-color:#6ee7b7;background:rgba(240,255,250,0.9)}
+.map-node.node-rest .node-type-name{color:var(--mint2)}
+.map-node.node-shop{border-color:#fcd34d;background:rgba(255,253,235,0.9)}
+.map-node.node-shop .node-type-name{color:var(--sun2)}
+.map-node.node-event{border-color:#7dd3fc;background:rgba(240,249,255,0.9)}
+.map-node.node-event .node-type-name{color:#0284c7}
+
+.tag-pink{background:#fce7f3;color:#ec4899;border:1.5px solid #fbcfe8}
+.tag-lav{background:#f5f3ff;color:#9333ea;border:1.5px solid #e9d5ff}
+.tag-mint{background:#ecfdf5;color:#059669;border:1.5px solid #a7f3d0}
+.tag-sun{background:#fffbeb;color:#d97706;border:1.5px solid #fde68a}
+.tag-sky{background:#f0f9ff;color:#0284c7;border:1.5px solid #bae6fd}
+.tag-red{background:#fff1f2;color:#e11d48;border:1.5px solid #fecdd3}
+
+
+/* ════ MAP SCREEN WITH CHARACTER ════ */
+#mapScreen{background:linear-gradient(160deg,#fce7f3,#f5f3ff);justify-content:flex-start;padding:0;overflow:hidden}
+.map-outer{display:grid;grid-template-columns:160px 1fr;height:100vh;width:100%;overflow:hidden}
+.map-char-panel{
+  background:rgba(255,255,255,0.7);
+  border-right:2px solid var(--rim);
+  display:flex;flex-direction:column;align-items:center;
+  padding:14px 10px;gap:8px;overflow:hidden;
+  backdrop-filter:blur(8px);
+}
+.map-char-name{font-size:11px;font-weight:700;color:var(--pink2);letter-spacing:1px}
+.map-char-sprite{width:120px;height:155px;flex-shrink:0}
+.map-char-sprite svg{width:100%;height:100%}
+.map-char-stats{width:100%;font-size:10px;display:flex;flex-direction:column;gap:3px}
+.mcs-row{display:flex;justify-content:space-between;padding:2px 4px;background:rgba(255,255,255,0.6);border-radius:6px}
+.mcs-lbl{color:var(--text3)}
+.mcs-val{font-weight:700;color:var(--text2)}
+.map-char-equip{width:100%;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:2px}
+.mce-item{font-size:13px;background:rgba(255,255,255,0.7);border:1px solid var(--rim);border-radius:8px;padding:2px 5px;cursor:pointer;transition:transform .15s}
+.mce-item:hover{transform:scale(1.15)}
+.map-right{display:flex;flex-direction:column;overflow-y:auto;padding:14px 14px 14px 12px}
+.map-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+
+/* ════════ BATTLE SCREEN ════════ */
+#battleScreen{
+  background:linear-gradient(160deg,#fdf2f8 0%,#f5f3ff 60%,#ecfdf5 100%);
+  padding:0;overflow:hidden;
+}
+.battle-ui{position:relative;z-index:1;width:100%;height:100%;display:grid;grid-template-rows:auto 1fr auto auto;padding:12px}
+
+/* Enemy */
+.enemy-zone{display:flex;justify-content:center;align-items:flex-end;gap:40px;padding:8px 0 0}
+.enemy-card{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.enemy-sprite{font-size:72px;line-height:1;filter:drop-shadow(0 4px 12px rgba(244,114,182,0.3));transition:transform .1s}
+.enemy-sprite.shake{animation:shake .3s ease-out}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.enemy-name{font-size:13px;font-weight:700;color:var(--pink2);letter-spacing:1px;margin-bottom:3px}
+.enemy-intent{font-size:11px;color:var(--text2);margin-bottom:4px;background:rgba(255,255,255,0.7);padding:2px 10px;border-radius:20px}
+.hp-bar-wrap{width:160px;background:rgba(244,114,182,0.15);height:10px;border-radius:8px;overflow:hidden;border:1.5px solid rgba(244,114,182,0.25)}
+.hp-bar{height:100%;background:linear-gradient(90deg,var(--rose),var(--pink));border-radius:8px;transition:width .4s}
+.hp-text{font-size:11px;color:var(--text2);margin-top:3px;text-align:center;font-weight:700}
+.status-icons{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.status-icon{background:rgba(255,255,255,0.8);border:1.5px solid var(--rim);border-radius:20px;padding:2px 7px;font-size:10px;display:flex;align-items:center;gap:3px;font-weight:700}
+
+/* Player */
+.player-zone{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:rgba(255,255,255,0.75);border-top:2px solid var(--rim);border-bottom:2px solid var(--rim);backdrop-filter:blur(8px)}
+.player-name{font-size:13px;font-weight:900;color:var(--pink2);letter-spacing:1px;margin-bottom:4px}
+.player-hp-wrap{width:190px;background:rgba(244,114,182,0.15);height:12px;border-radius:8px;overflow:hidden;border:1.5px solid rgba(244,114,182,0.25)}
+.player-hp-bar{height:100%;background:linear-gradient(90deg,var(--rose),var(--pink),#fb7185);border-radius:8px;transition:width .4s}
+.player-hp-text{font-size:12px;color:var(--text2);margin-top:2px;font-weight:700}
+.player-statuses{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.mana-zone{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mana-label{font-size:10px;color:var(--text3);letter-spacing:1px;font-weight:700}
+.mana-orbs{display:flex;gap:4px}
+.mana-orb{width:22px;height:22px;border-radius:50%;border:2px solid var(--lavender);background:var(--lavender);box-shadow:0 0 8px rgba(192,132,252,0.5);transition:all .2s}
+.mana-orb.empty{background:transparent;box-shadow:none;opacity:0.4}
+
+/* Hand */
+.hand-zone{display:flex;justify-content:center;align-items:flex-end;padding:8px 10px;min-height:140px;gap:0;position:relative}
+.card{touch-action:manipulation;
+  width:92px;min-height:124px;
+  background:rgba(255,255,255,0.92);
+  border:2px solid var(--rim);
+  border-radius:14px;
+  cursor:pointer;position:relative;
+  transition:transform .2s,box-shadow .2s,margin .2s;
+  margin:0 -8px;
+  display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;
+  backdrop-filter:blur(4px);
+  box-shadow:0 2px 10px rgba(244,114,182,0.15);
+}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,0.6) 0%,transparent 50%);pointer-events:none;border-radius:12px}
+.card:hover{transform:translateY(-32px) scale(1.13)!important;z-index:100;margin:0 4px;box-shadow:0 16px 40px rgba(244,114,182,0.35)}
+.card.playable:hover{box-shadow:0 16px 40px rgba(192,132,252,0.4),0 0 0 2px var(--lavender)}
+.card.unplayable{opacity:0.5;filter:grayscale(0.3)}
+.card-cost{position:absolute;top:5px;left:5px;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--lavender),var(--lav2));border:2px solid rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;box-shadow:0 2px 6px rgba(168,85,247,0.5);z-index:1}
+.card-type-tag{position:absolute;top:5px;right:5px;font-size:8px;padding:1px 5px;border-radius:8px;font-weight:700}
+.type-attack{background:#fce7f3;color:#ec4899;border:1px solid #fbcfe8}
+.type-skill{background:#f5f3ff;color:#9333ea;border:1px solid #e9d5ff}
+.type-power{background:#fffbeb;color:#d97706;border:1px solid #fde68a}
+.card-art{font-size:30px;text-align:center;padding:20px 8px 6px;line-height:1;min-height:60px;display:flex;align-items:center;justify-content:center}
+/* SVG CARD ART */
+.card-art-svg{width:100%;height:62px;display:block;overflow:hidden;border-radius:6px 6px 0 0;flex-shrink:0}
+.card-art-svg svg{width:100%;height:100%;display:block}
+
+/* SVG CARD ART */
+.card-art-svg{width:100%;height:62px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;border-radius:6px 6px 0 0}
+.card-art-svg svg{width:100%;height:100%;display:block}
+
+.card-name{font-size:9px;font-weight:900;color:var(--text);text-align:center;letter-spacing:.5px;padding:0 4px 3px;line-height:1.2}
+.card-desc{font-size:9px;color:var(--text2);text-align:center;padding:3px 5px 6px;line-height:1.4;flex:1}
+.card-divider{height:1.5px;background:linear-gradient(90deg,transparent,var(--rim),transparent);margin:0 6px}
+.card.common{border-color:var(--rim)}
+.card.uncommon{border-color:var(--lavender);box-shadow:0 2px 10px rgba(192,132,252,0.2)}
+.card.rare{border-color:var(--sun);box-shadow:0 2px 10px rgba(251,191,36,0.25)}
+
+/* Bottom bar */
+.battle-actions{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 10px}
+.deck-info{display:flex;gap:12px;font-size:11px;color:var(--text2);font-weight:700}
+.deck-pile{display:flex;align-items:center;gap:4px;cursor:pointer;padding:4px 10px;border:1.5px solid var(--rim);border-radius:20px;transition:all .15s;background:rgba(255,255,255,0.7)}
+.deck-pile:hover{border-color:var(--pink);color:var(--pink);background:#fff}
+.btn-end-turn{touch-action:manipulation;font-family:'Zen Maru Gothic',sans-serif;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--pink),var(--lavender));border:none;padding:10px 28px;border-radius:50px;letter-spacing:2px;cursor:pointer;transition:all .2s;box-shadow:var(--shadow-pink)}
+.btn-end-turn:hover{transform:scale(1.05);box-shadow:0 6px 24px rgba(244,114,182,0.5)}
+.btn-end-turn:disabled{background:#e2d4e8;cursor:not-allowed;box-shadow:none}
+
+/* ════════ DAMAGE FLOATS ════════ */
+.dmg-float{position:fixed;pointer-events:none;z-index:500;font-weight:900;font-size:26px;animation:dmgFloat 1.2s ease-out forwards;font-family:'Zen Maru Gothic',sans-serif}
+@keyframes dmgFloat{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-70px) scale(1.3);opacity:0}}
+.screen-flash{position:fixed;inset:0;z-index:400;pointer-events:none;animation:flash .3s ease-out forwards}
+@keyframes flash{0%{opacity:0.35}100%{opacity:0}}
+
+/* ════════ REWARD / SHOP / REST ════════ */
+#rewardScreen,#shopScreen,#restScreen,#eventScreen,#gameoverScreen,#victoryScreen{
+  background:linear-gradient(160deg,#fce7f3,#f5f3ff,#ecfdf5);padding:28px;
+}
+.reward-title{font-family:'Kaisei Opti',serif;font-size:22px;font-weight:700;text-align:center;margin-bottom:4px;background:linear-gradient(135deg,var(--pink),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.reward-sub{font-size:12px;color:var(--text3);text-align:center;margin-bottom:22px;letter-spacing:1px}
+.reward-cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.reward-card-wrap{cursor:pointer;transition:transform .2s}
+.reward-card-wrap:hover{transform:translateY(-8px)}
+.reward-card-wrap .card{width:112px;min-height:150px;margin:0}
+.reward-card-wrap .card-art{font-size:38px;padding:22px 8px 8px}
+.reward-card-wrap .card-name{font-size:11px}
+.reward-card-wrap .card-desc{font-size:10px}
+.skip-btn{touch-action:manipulation;font-family:'Zen Maru Gothic',sans-serif;font-size:12px;color:var(--text3);background:rgba(255,255,255,0.7);border:1.5px solid var(--rim);padding:8px 24px;cursor:pointer;letter-spacing:1px;transition:all .2s;display:block;margin:0 auto;border-radius:20px;font-weight:700}
+.skip-btn:hover{border-color:var(--pink);color:var(--pink)}
+.shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:580px;margin:0 auto 20px}
+.shop-item{background:rgba(255,255,255,0.85);border:2px solid var(--rim);padding:14px;text-align:center;cursor:pointer;transition:all .2s;position:relative;border-radius:16px}
+.shop-item:hover{border-color:var(--pink);transform:translateY(-4px);box-shadow:var(--shadow-pink)}
+.shop-item-art{font-size:30px;margin-bottom:6px}
+.shop-item-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px}
+.shop-item-desc{font-size:11px;color:var(--text2);margin-bottom:8px;line-height:1.5}
+.shop-item-cost{font-size:13px;font-weight:700;color:var(--sun2)}
+.shop-item.sold::after{content:'✓ 購入済み';position:absolute;inset:0;background:rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--text3);font-size:12px;border-radius:14px}
+.rest-choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.rest-choice{touch-action:manipulation;width:155px;padding:18px 12px;background:rgba(255,255,255,0.85);border:2px solid var(--rim);cursor:pointer;text-align:center;transition:all .2s;border-radius:18px}
+.rest-choice:hover{border-color:var(--mint2);transform:translateY(-5px);box-shadow:var(--shadow-mint)}
+.rest-choice-ico{font-size:34px;margin-bottom:8px}
+.rest-choice-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px}
+.rest-choice-desc{font-size:11px;color:var(--text2);line-height:1.5}
+.event-text{font-size:14px;color:var(--text);line-height:1.9;max-width:480px;text-align:center;margin:0 auto 22px;background:rgba(255,255,255,0.7);border-radius:18px;padding:16px 20px;border:1.5px solid var(--rim)}
+.event-choices{display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto}
+.event-choice{background:rgba(255,255,255,0.85);border:2px solid var(--rim);padding:12px 18px;cursor:pointer;transition:all .2s;display:flex;justify-content:space-between;align-items:center;border-radius:14px}
+.event-choice:hover{border-color:var(--lavender);transform:translateX(4px);box-shadow:var(--shadow-lav)}
+.event-choice-text{font-size:13px;color:var(--text);font-weight:500}
+.event-choice-effect{font-size:11px;color:var(--text3);font-weight:700}
+
+/* ════════ DECK VIEW ════════ */
+#deckView{position:fixed;inset:0;z-index:200;background:rgba(252,231,243,0.97);display:none;flex-direction:column;align-items:center;padding:22px;overflow-y:auto;backdrop-filter:blur(12px)}
+#deckView.open{display:flex}
+.deck-view-title{font-family:'Kaisei Opti',serif;font-size:18px;font-weight:700;color:var(--pink2);margin-bottom:18px;letter-spacing:2px}
+.deck-view-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:800px}
+.deck-view-grid .card{width:100px;min-height:134px;margin:0;cursor:default}
+.deck-view-grid .card:hover{transform:translateY(-6px) scale(1.05)!important;margin:0}
+.close-btn{font-family:'Zen Maru Gothic',sans-serif;font-size:13px;font-weight:700;color:var(--text2);background:rgba(255,255,255,0.8);border:2px solid var(--rim);padding:10px 30px;cursor:pointer;letter-spacing:1px;margin-top:20px;transition:all .2s;border-radius:30px}
+.close-btn:hover{border-color:var(--pink);color:var(--pink)}
+
+/* ════════ GAME OVER / VICTORY ════════ */
+.go-title{font-family:'Kaisei Opti',serif;font-size:44px;font-weight:700;letter-spacing:4px;text-align:center;margin-bottom:8px}
+.go-sub{font-size:14px;letter-spacing:2px;text-align:center;margin-bottom:28px;color:var(--text2)}
+.go-stats{display:flex;gap:20px;justify-content:center;margin-bottom:28px;flex-wrap:wrap}
+.go-stat{text-align:center;background:rgba(255,255,255,0.7);padding:14px 20px;border-radius:16px;border:1.5px solid var(--rim)}
+.go-stat-val{font-family:'Kaisei Opti',serif;font-size:26px;color:var(--pink2);font-weight:700}
+.go-stat-lbl{font-size:10px;color:var(--text3);letter-spacing:1px;margin-top:3px;font-weight:700}
+.go-btns{display:flex;gap:12px;justify-content:center}
+
+
+/* ════ DRESS-UP SCREEN ════ */
+#dressScreen{background:linear-gradient(160deg,#fdf2f8,#f5f3ff,#ecfdf5);padding:18px;overflow-y:auto;justify-content:flex-start}
+.dress-container{max-width:720px;width:100%;margin:0 auto}
+.dress-title{font-family:'Kaisei Opti',serif;font-size:18px;font-weight:700;text-align:center;margin-bottom:4px;background:linear-gradient(135deg,var(--pink),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.dress-sub{font-size:11px;color:var(--text3);text-align:center;margin-bottom:16px;letter-spacing:2px}
+.dress-layout{display:grid;grid-template-columns:160px 1fr;gap:16px}
+/* キャラプレビュー */
+.char-preview{background:rgba(255,255,255,0.8);border:2px solid var(--rim);border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;position:sticky;top:0}
+.char-preview-sprite{width:100px;height:130px;position:relative;display:flex;align-items:center;justify-content:center}
+.char-preview-sprite svg{width:100%;height:100%}
+.equip-stats{width:100%;font-size:11px}
+.equip-stat-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(240,192,232,0.3)}
+.equip-stat-name{color:var(--text3)}
+.equip-stat-val{font-weight:700;color:var(--text)}
+.equip-stat-val.bonus{color:var(--mint2)}
+/* カテゴリータブ */
+.dress-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.dress-tab{padding:6px 14px;border:1.5px solid var(--rim);border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;background:rgba(255,255,255,0.7);color:var(--text2);transition:all .15s}
+.dress-tab.active{background:linear-gradient(135deg,var(--pink),var(--lavender));color:#fff;border-color:transparent}
+/* 装備グリッド */
+.equip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.equip-card{touch-action:manipulation;background:rgba(255,255,255,0.85);border:2px solid var(--rim);border-radius:14px;padding:10px 8px;cursor:pointer;transition:all .18s;text-align:center;position:relative}
+.equip-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(244,114,182,0.25)}
+.equip-card.equipped{border-color:var(--pink2);background:linear-gradient(135deg,rgba(244,114,182,0.12),rgba(192,132,252,0.12))}
+.equip-card.equipped::after{content:'✓ そうび中';position:absolute;top:6px;right:6px;font-size:8px;font-weight:700;color:var(--pink2);background:rgba(244,114,182,0.15);padding:1px 5px;border-radius:8px}
+.equip-card-art{width:60px;height:60px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center}
+.equip-card-art svg{width:100%;height:100%}
+.equip-card-name{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.3}
+.equip-card-stats{font-size:9px;color:var(--text3);line-height:1.6}
+.equip-card-stats .plus{color:var(--mint2);font-weight:700}
+.equip-card-rarity{font-size:8px;padding:1px 6px;border-radius:8px;margin-bottom:4px;display:inline-block;font-weight:700}
+.rarity-normal{background:#f0fdf4;color:#059669;border:1px solid #a7f3d0}
+.rarity-rare{background:#fef9c3;color:#d97706;border:1px solid #fde68a}
+.rarity-legend{background:linear-gradient(135deg,rgba(244,114,182,0.2),rgba(192,132,252,0.2));color:var(--pink2);border:1px solid var(--rim2)}
+.dress-back-btn{font-family:'Zen Maru Gothic',sans-serif;font-size:12px;font-weight:700;color:var(--text2);background:rgba(255,255,255,0.8);border:1.5px solid var(--rim);padding:9px 28px;cursor:pointer;letter-spacing:1px;margin-top:14px;border-radius:20px;transition:all .15s;display:block;margin:14px auto 0}
+.dress-back-btn:hover{border-color:var(--pink);color:var(--pink)}
+/* HUD の装備表示 */
+.equip-hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 0;border-top:1.5px solid var(--rim);margin-top:4px}
+.equip-hud-item{font-size:9px;background:rgba(255,255,255,0.7);border:1px solid var(--rim);border-radius:12px;padding:2px 8px;color:var(--text2)}
+.equip-hud-item span{font-weight:700;color:var(--text)}
+
+
+/* ════ AUTO PLAY UI ════ */
+.auto-badge{
+  position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;
+  background:linear-gradient(135deg,var(--pink),var(--lavender));
+  color:white;font-size:12px;font-weight:700;padding:6px 20px;border-radius:20px;
+  box-shadow:0 4px 16px rgba(244,114,182,0.4);letter-spacing:2px;
+  display:none;align-items:center;gap:8px;
+}
+.auto-badge.show{display:flex}
+.auto-dot{width:8px;height:8px;border-radius:50%;background:white;animation:autoPulse 1s ease-in-out infinite}
+@keyframes autoPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.auto-log{
+  position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:20;
+  background:rgba(255,255,255,0.92);border:1.5px solid var(--rim);
+  padding:7px 16px;border-radius:12px;font-size:11px;color:var(--text2);
+  max-width:340px;text-align:center;display:none;
+  box-shadow:0 4px 16px rgba(244,114,182,0.2);backdrop-filter:blur(4px);
+}
+.auto-log.show{display:block}
+.auto-controls{
+  position:fixed;top:12px;right:12px;z-index:20;
+  display:flex;gap:6px;
+}
+.auto-ctrl-btn{
+  font-family:'Zen Maru Gothic',sans-serif;font-size:11px;font-weight:700;
+  padding:6px 14px;border-radius:16px;border:1.5px solid var(--rim);
+  cursor:pointer;background:rgba(255,255,255,0.9);color:var(--text2);
+  transition:all .15s;backdrop-filter:blur(4px);
+}
+.auto-ctrl-btn:hover{border-color:var(--pink);color:var(--pink)}
+.auto-ctrl-btn.active{background:linear-gradient(135deg,var(--pink),var(--lavender));color:white;border-color:transparent}
+
+
+/* ════ MOBILE / TOUCH ════ */
+
+/* タッチデバイスでhoverをtouchstartに切り替え */
+@media (hover: none) and (pointer: coarse) {
+  /* カードをタップで浮き上がる */
+  .card:active{
+    transform:translateY(-28px) scale(1.1)!important;
+    z-index:100;margin:0 4px;
+    box-shadow:0 12px 32px rgba(244,114,182,0.4);
+  }
+  .card:hover{transform:none;margin:0 -8px;box-shadow:none}
+
+  /* ボタン類のタップ領域を広げる */
+  .btn-end-turn{touch-action:manipulation;padding:14px 32px;font-size:15px}
+  .act-btn{touch-action:manipulation;padding:10px 20px;font-size:14px}
+  .nav-btn{touch-action:manipulation;padding:12px 6px;font-size:12px}
+  .map-node.available:hover{transform:none;box-shadow:none}
+  .map-node.available:active{transform:translateY(-4px) scale(1.02)!important;box-shadow:0 8px 24px rgba(244,114,182,0.35)}
+  .rest-choice:hover{transform:none}
+  .rest-choice:active{transform:translateY(-3px);box-shadow:var(--shadow-mint)}
+  .equip-card:hover{transform:none}
+  .equip-card:active{transform:translateY(-3px);box-shadow:0 6px 18px rgba(244,114,182,0.3)}
+  .reward-card-wrap:hover{transform:none}
+  .reward-card-wrap:active{transform:translateY(-6px)}
+  .shop-item:hover{transform:none;box-shadow:none}
+  .shop-item:active{transform:translateY(-3px);box-shadow:var(--shadow-pink)}
+  .event-choice:hover{transform:none}
+  .event-choice:active{transform:translateX(2px);box-shadow:var(--shadow-lav)}
+  .skip-btn:hover{border-color:var(--rim);color:var(--text2)}
+  .skip-btn:active{border-color:var(--pink);color:var(--pink)}
+}
+
+/* スマホ縦画面 */
+@media (max-width: 600px) {
+  /* マップ画面：左パネルを非表示→上部帯に */
+  .map-outer{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .map-char-panel{
+    flex-direction:row;align-items:center;
+    padding:8px 12px;gap:10px;
+    border-right:none;border-bottom:2px solid var(--rim);
+    height:auto;
+  }
+  .map-char-sprite{width:52px;height:68px;flex-shrink:0}
+  .map-char-stats{display:grid;grid-template-columns:1fr 1fr;gap:2px;font-size:9px}
+  .map-char-equip{flex-wrap:nowrap}
+  .map-right{padding:10px 8px}
+
+  /* マップノードを小さく */
+  .map-node{touch-action:manipulation;width:calc(33vw - 14px);min-width:100px;padding:10px 8px 8px}
+  .map-row{gap:6px}
+  .node-type-name{font-size:11px}
+  .node-sub,.node-desc,.node-tags{display:none}
+  .node-hdr,.node-header{gap:6px}
+  .node-art{font-size:22px}
+  .node-badge{font-size:8px;padding:1px 5px;top:5px;right:5px}
+
+  /* バトル画面 */
+  .battle-ui{padding:8px}
+  .enemy-sprite{font-size:52px}
+  .hand-zone{min-height:110px;padding:4px 6px}
+  .card{width:76px;min-height:108px}
+  .card-art{padding:14px 6px 4px;font-size:24px}
+  .card-art-svg{height:52px}
+  .card-name{font-size:8px}
+  .card-desc{font-size:8px;padding:2px 4px 4px}
+  .card-cost{width:20px;height:20px;font-size:10px}
+  .mana-orb{width:18px;height:18px}
+  .btn-end-turn{touch-action:manipulation;font-size:12px;padding:10px 20px;letter-spacing:1px}
+  .deck-info{gap:6px;font-size:10px}
+  .deck-pile{padding:3px 6px}
+  .player-hp-wrap{width:150px}
+  .hp-bar-wrap{width:130px}
+
+  /* HUD */
+  .map-header{gap:4px}
+  .hud{gap:8px}
+  .hud-val{font-size:12px}
+  .map-hp-bar-wrap{width:80px}
+  .floor-label{font-size:10px;margin-bottom:10px}
+  .map-title{font-size:14px;letter-spacing:1px}
+
+  /* 着替え画面 */
+  .dress-layout{grid-template-columns:1fr}
+  .char-preview{position:static;flex-direction:row;align-items:center;gap:12px;padding:10px}
+  .char-preview-sprite{width:70px;height:90px}
+  .equip-grid{grid-template-columns:repeat(2,1fr)}
+  .equip-card-art{width:48px;height:48px}
+
+  /* 報酬・ショップ */
+  .reward-cards{gap:10px}
+  .reward-card-wrap .card{width:90px;min-height:120px}
+  .reward-card-wrap .card-art{font-size:28px}
+  .shop-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .rest-choices{gap:8px}
+  .rest-choice{touch-action:manipulation;width:140px;padding:14px 10px}
+
+  /* オートプレイUI */
+  .auto-controls{top:auto;bottom:60px;right:8px}
+  .auto-ctrl-btn{font-size:10px;padding:5px 10px}
+  .auto-badge{font-size:10px;padding:4px 14px}
+  .auto-log{font-size:10px;bottom:50px;max-width:260px}
+}
+
+/* タブレット */
+@media (max-width: 900px) and (min-width: 601px) {
+  .map-node{touch-action:manipulation;width:170px}
+  .dress-layout{grid-template-columns:140px 1fr}
+}
+
+
+/* ════ EQUIP NOTIFY ════ */
+#equipNotify{
+  position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;
+  background:rgba(252,231,243,0.85);backdrop-filter:blur(6px);
+}
+#equipNotify.show{display:flex}
+.eq-notify-box{
+  background:white;border:3px solid var(--pink2);border-radius:22px;
+  padding:24px 28px;text-align:center;max-width:300px;width:90%;
+  box-shadow:0 8px 40px rgba(244,114,182,0.4);
+  animation:popIn .3s cubic-bezier(.2,.8,.3,1.2);
+}
+@keyframes popIn{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.eq-notify-title{font-size:13px;color:var(--text3);letter-spacing:2px;margin-bottom:8px;font-weight:700}
+.eq-notify-art{font-size:52px;margin:8px 0}
+.eq-notify-name{font-family:'Kaisei Opti',serif;font-size:20px;font-weight:700;color:var(--pink2);margin-bottom:6px}
+.eq-notify-rarity{font-size:11px;padding:2px 12px;border-radius:12px;font-weight:700;display:inline-block;margin-bottom:10px}
+.eq-notify-stats{font-size:13px;color:var(--text2);line-height:1.9;margin-bottom:14px}
+.eq-notify-btn{font-family:'Zen Maru Gothic',sans-serif;font-size:14px;font-weight:900;color:white;background:linear-gradient(135deg,var(--pink),var(--lavender));border:none;padding:12px 36px;border-radius:30px;cursor:pointer;box-shadow:0 4px 16px rgba(244,114,182,0.4)}
+.eq-notify-btn:active{transform:scale(.96)}
+
+/* ════════ TOOLTIP ════════ */
+#tooltip{position:fixed;z-index:600;pointer-events:none;background:rgba(255,255,255,0.96);border:2px solid var(--rim);padding:10px 14px;max-width:210px;font-size:12px;color:var(--text);line-height:1.6;display:none;box-shadow:0 4px 20px rgba(244,114,182,0.25);border-radius:12px}
+#tooltip.show{display:block}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div id="tooltip"></div>
+
+<!-- ═══ EQUIP NOTIFY ═══ -->
+<div id="equipNotify">
+  <div class="eq-notify-box">
+    <div class="eq-notify-title">✨ あたらしい装備をゲット！</div>
+    <div class="eq-notify-art" id="eqNotifyArt">👗</div>
+    <div class="eq-notify-name" id="eqNotifyName">さくらドレス</div>
+    <div class="eq-notify-rarity" id="eqNotifyRarity">ふつう</div>
+    <div class="eq-notify-stats" id="eqNotifyStats"></div>
+    <button class="eq-notify-btn" onclick="closeEquipNotify()">やった！</button>
+  </div>
+</div>
+
+
+<!-- ═══ AUTO PLAY UI ═══ -->
+<div class="auto-badge" id="autoBadge">
+  <div class="auto-dot"></div>
+  <span id="autoLabel">じどうプレイ中...</span>
+</div>
+<div class="auto-log" id="autoLog"></div>
+<div class="auto-controls">
+  <button class="auto-ctrl-btn" id="autoBtn" onclick="toggleAuto()">🤖 じどうプレイ</button>
+  <button class="auto-ctrl-btn" id="autoSpeedBtn" onclick="cycleSpeed()" style="display:none">⏩ ふつう</button>
+</div>
+
+
+<!-- ═══ TITLE ═══ -->
+<div id="titleScreen" class="screen active">
+  <div class="title-deco">🌸</div>
+  <div class="title-main">まほうのカードたび</div>
+  <div class="title-sub">✨ まほうカードRPG ✨</div>
+  <div class="title-stars">
+    <span class="title-star">⭐</span>
+    <span class="title-star">💫</span>
+    <span class="title-star">✨</span>
+    <span class="title-star">💫</span>
+    <span class="title-star">⭐</span>
+  </div>
+  <button class="btn-start" id="startBtn" onclick="startGame()">ぼうけんをはじめる！</button>
+  <div class="title-lore">まほうの塔にいるわるいおうじょを<br>やっつけるためにたびにでよう！<br>カードをあつめてつよくなれ✨</div>
+</div>
+
+<!-- ═══ MAP ═══ -->
+<div id="mapScreen" class="screen">
+  <div class="map-outer">
+    <!-- 左：キャラクターパネル -->
+    <div class="map-char-panel">
+      <div class="map-char-name">✨ まほうつかい</div>
+      <div class="map-char-sprite" id="mapCharSprite"></div>
+      <div class="map-char-stats" id="mapCharStats"></div>
+      <div class="map-char-equip" id="mapCharEquip"></div>
+      <button style="margin-top:6px;font-size:10px;font-weight:700;color:var(--pink2);background:rgba(255,255,255,0.8);border:1.5px solid var(--rim);padding:5px 10px;border-radius:14px;cursor:pointer;width:100%" onclick="showDressScreen()">👗 きがえ</button>
+    </div>
+    <!-- 右：マップ -->
+    <div class="map-right">
+      <div class="map-header">
+        <div class="map-title">🗺 まほうのとう</div>
+        <div class="hud">
+          <div class="hud-item">
+            <span>💖</span>
+            <div>
+              <div class="hud-val hp" id="hudHP">80/80</div>
+              <div class="map-hp-bar-wrap"><div class="map-hp-bar-fill" id="mapHpBarFill" style="width:100%"></div></div>
+            </div>
+          </div>
+          <div class="hud-item"><span>🌟</span><span class="hud-val gold" id="hudGold">99</span></div>
+          <div class="hud-item"><span style="font-size:11px;color:var(--text3);cursor:pointer;border:1.5px solid var(--rim);padding:3px 10px;border-radius:20px;font-weight:700;background:rgba(255,255,255,0.7)" onclick="showDeck()">カード（<span id="hudDeckCount">10</span>）</span></div>
+          <div class="hud-item">
+        <span style="font-size:11px;color:var(--text3);cursor:pointer;border:1.5px solid var(--rim);padding:3px 10px;border-radius:20px;font-weight:700;background:rgba(255,255,255,0.7);position:relative" onclick="showDressScreen()">
+          👗 <span id="hudEquip">🌸🌺🌹💫</span>
+          <span id="newEquipBadge" style="display:none;position:absolute;top:-6px;right:-6px;background:var(--pink2);color:white;font-size:9px;font-weight:900;padding:1px 5px;border-radius:8px;animation:pulse 1.5s ease-in-out infinite">NEW!</span>
+        </span>
+      </div>
+        </div>
+      </div>
+      <div class="floor-label" id="floorLabel">ステージ1 🌸 はじまりのもり</div>
+      <div id="mapContainer" style="position:relative;width:100%;max-width:740px;margin:0 auto">
+        <svg id="mapPaths" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0"></svg>
+        <div id="mapGrid" class="map-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BATTLE ═══ -->
+<div id="battleScreen" class="screen">
+  <div class="battle-ui">
+    <div class="enemy-zone" id="enemyZone"></div>
+    <div style="flex:1"></div>
+    <div class="player-zone">
+      <div>
+        <div class="player-name" id="playerName">✨ まほうつかい</div>
+        <div class="player-hp-wrap"><div class="player-hp-bar" id="playerHpBar" style="width:100%"></div></div>
+        <div class="player-hp-text" id="playerHpText">80 / 80</div>
+      </div>
+      <div class="mana-zone">
+        <div class="mana-label">まりょく💜</div>
+        <div class="mana-orbs" id="manaOrbs"></div>
+      </div>
+      <div class="player-statuses" id="playerStatuses"></div>
+    </div>
+    <div class="hand-zone" id="handZone"></div>
+    <div class="battle-actions">
+      <div class="deck-info">
+        <div class="deck-pile" onclick="showDeck()">📚 やまふだ <span id="deckCount">0</span></div>
+        <div class="deck-pile" style="cursor:default">🌸 すてふだ <span id="discardCount">0</span></div>
+        <div class="deck-pile" style="cursor:default">✨ きえたふだ <span id="exhaustCount">0</span></div>
+      </div>
+      <button class="btn-end-turn" id="endTurnBtn" onclick="endTurn()">ターンおわり ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REWARD ═══ -->
+<div id="rewardScreen" class="screen">
+  <div class="reward-title">🎉 やったー！かちました！</div>
+  <div class="reward-sub">デッキにくわえるカードをえらんでね</div>
+  <div class="reward-cards" id="rewardCards"></div>
+  <div style="margin-bottom:12px;text-align:center;font-size:13px;color:var(--sun2);font-weight:700">🌟 スター +<span id="rewardGold">0</span></div>
+  <button class="skip-btn" onclick="skipReward()">カードはいらない</button>
+</div>
+
+<!-- ═══ SHOP ═══ -->
+<div id="shopScreen" class="screen">
+  <div class="reward-title">🏪 まほうのおみせ</div>
+  <div class="reward-sub" style="margin-bottom:8px">もちスター：🌟 <span id="shopGold" style="color:var(--sun2);font-weight:700"></span></div>
+  <div style="height:1.5px;background:linear-gradient(90deg,transparent,var(--rim),transparent);max-width:400px;margin:0 auto 18px"></div>
+  <div class="shop-grid" id="shopGrid"></div>
+  <div style="display:flex;gap:10px;justify-content:center">
+  <button class="skip-btn" id="leaveShopBtn" onclick="leaveShop()">おみせをでる</button>
+</div>
+</div>
+
+<!-- ═══ REST ═══ -->
+<div id="restScreen" class="screen">
+  <div class="reward-title">🌸 やすみばしょ</div>
+  <div class="reward-sub">すこし休んでいきましょう</div>
+  <div class="rest-choices" id="restChoices"></div>
+  <button class="skip-btn" onclick="cancelNode()" style="margin-top:8px">もどる（なにもしない）</button>
+</div>
+
+<!-- ═══ EVENT ═══ -->
+<div id="eventScreen" class="screen">
+  <div class="reward-title" id="eventTitle">🌟 ふしぎなできごと</div>
+  <div style="height:1.5px;background:linear-gradient(90deg,transparent,var(--rim),transparent);max-width:400px;margin:8px auto 18px"></div>
+  <div class="event-text" id="eventText"></div>
+  <div class="event-choices" id="eventChoices"></div>
+</div>
+
+
+<!-- ═══ DRESS UP ═══ -->
+<div id="dressScreen" class="screen">
+  <div class="dress-container">
+    <div class="dress-title">👗 きがえルーム</div>
+    <div class="dress-sub">そうびをえらんでつよくなろう！</div>
+    <div class="dress-layout">
+      <div class="char-preview">
+        <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">まほうつかい</div>
+        <div class="char-preview-sprite" id="charPreviewSprite"></div>
+        <div class="equip-stats" id="equipStats"></div>
+        <button class="dress-back-btn" onclick="leaveDress()">もどる</button>
+      </div>
+      <div>
+        <div class="dress-tabs" id="dressTabs"></div>
+        <div class="equip-grid" id="equipGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ GAME OVER ═══ -->
+<div id="gameoverScreen" class="screen">
+  <div class="go-title" style="color:var(--pink2)">💔 まけちゃった…</div>
+  <div class="go-sub">でも、またちょうせんしよう！</div>
+  <div class="go-stats">
+    <div class="go-stat"><div class="go-stat-val" id="goFloor">1</div><div class="go-stat-lbl">とうりつ</div></div>
+    <div class="go-stat"><div class="go-stat-val" id="goKills">0</div><div class="go-stat-lbl">たおしたてき</div></div>
+    <div class="go-stat"><div class="go-stat-val" id="goDeckSize">10</div><div class="go-stat-lbl">カードのまい数</div></div>
+  </div>
+  <div class="go-btns"><button class="btn-start" onclick="startGame()">もういちど！</button></div>
+</div>
+
+<!-- ═══ VICTORY ═══ -->
+<div id="victoryScreen" class="screen">
+  <div class="end-crest">🌟</div>
+  <div class="go-title" id="vTitle" style="background:linear-gradient(135deg,var(--pink),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent">🌟 だいせいこう！！</div>
+  <div class="go-sub" id="vSub">まほうのおうじょをたおした！やったー！！</div>
+  <div class="go-stats">
+    <div class="go-stat"><div class="go-stat-val" id="vFloor">15</div><div class="go-stat-lbl">とうりつ</div></div>
+    <div class="go-stat"><div class="go-stat-val" id="vKills">0</div><div class="go-stat-lbl">たおしたてき</div></div>
+    <div class="go-stat"><div class="go-stat-val" id="vGold">0</div><div class="go-stat-lbl">さいしゅうスター</div></div>
+    <div class="go-stat"><div class="go-stat-val" id="vCycle" style="color:var(--lavender)">1</div><div class="go-stat-lbl">周 目</div></div>
+  </div>
+  <div id="vUnlocks" style="max-width:420px;text-align:center;margin:8px 0;font-size:12px;color:var(--text2);line-height:2"></div>
+  <div class="go-btns" style="flex-direction:column;gap:10px">
+    <button class="btn-start" id="nextCycleBtn" style="font-size:14px;padding:11px 40px">🔥 つぎの周へ！</button>
+    <button class="btn-start" onclick="startGame()" style="font-size:13px;padding:10px 32px;background:linear-gradient(135deg,var(--mint2),#059669)">🌸 最初からはじめる</button>
+  </div>
+</div>
+
+<!-- ═══ DECK VIEW ═══ -->
+<div id="deckView">
+  <div class="deck-view-title">📚 いまのカードいちらん</div>
+  <div class="deck-view-grid" id="deckViewGrid"></div>
+  <button class="close-btn" onclick="closeDeck()">とじる</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  まほうのカードたび — Game Engine
+// ════════════════════════════════════════════════════
+
+// ── BG PARTICLES (pastel sparkles) ──
+const bgC=document.getElementById('bgCanvas'),bgCtx=bgC.getContext('2d');
+let parts=[];
+function initBg(){
+  bgC.width=innerWidth;bgC.height=innerHeight;
+  parts=Array.from({length:60},()=>({
+    x:Math.random()*bgC.width,y:Math.random()*bgC.height,
+    vx:(Math.random()-.5)*.4,vy:-(Math.random()*.5+.1),
+    r:Math.random()*2+.5,life:Math.random(),
+    col:['rgba(244,114,182,','rgba(192,132,252,','rgba(110,231,183,','rgba(125,211,252,'][Math.floor(Math.random()*4)]
+  }));
+}
+function drawBg(){
+  bgCtx.fillStyle='rgba(253,240,255,0.08)';bgCtx.fillRect(0,0,bgC.width,bgC.height);
+  parts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.life+=.006;
+    if(p.y<-10||p.life>1){p.y=bgC.height+10;p.x=Math.random()*bgC.width;p.life=0;}
+    const a=Math.sin(p.life*Math.PI)*.7;
+    bgCtx.beginPath();bgCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    bgCtx.fillStyle=p.col+a+')';bgCtx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+initBg();drawBg();
+window.addEventListener('resize',initBg);
+
+// ════════════════════════════════════════════════════
+//  CARD DATABASE — magical girl theme
+// ════════════════════════════════════════════════════
+const CARDS = {
+  // ── STARTER ──
+  hana_kick:    {id:'hana_kick',name:'はなキック',cost:1,type:'attack',rarity:'common',art:'🌸',desc:'<b>6</b>ダメージ'},
+  tate_heart:   {id:'tate_heart',name:'ハートのたて',cost:1,type:'skill',rarity:'common',art:'💖',desc:'<b>7</b>まもり獲得'},
+  // ── ATTACK ──
+  star_shower:  {id:'star_shower',name:'スターシャワー',cost:1,type:'attack',rarity:'common',art:'⭐',desc:'全ての敵に<b>4</b>ダメージ',effect:(b)=>G.enemies.forEach(e=>dealDmg(b,e,4))},
+  twin_wand:    {id:'twin_wand',name:'ツインワンド',cost:1,type:'attack',rarity:'common',art:'🪄',desc:'<b>5</b>ダメージを2回',effect:(b,t)=>{dealDmg(b,t,5);setTimeout(()=>dealDmg(b,t,5),200)}},
+  rose_cannon:  {id:'rose_cannon',name:'ローズキャノン',cost:2,type:'attack',rarity:'common',art:'🌹',desc:'<b>14</b>ダメージ'},
+  ribbon_slash: {id:'ribbon_slash',name:'リボンスラッシュ',cost:1,type:'attack',rarity:'common',art:'🎀',desc:'<b>9</b>ダメージ、1まいドロー',effect:(b,t)=>{dealDmg(b,t,9);drawCards(1)}},
+  petal_storm:  {id:'petal_storm',name:'はなびらあらし',cost:2,type:'attack',rarity:'uncommon',art:'🌺',desc:'<b>12</b>ダメージ＋敵に<b>やけど2</b>',effect:(b,t)=>{dealDmg(b,t,12);applyStatus(t,'burn',2)}},
+  rainbow_beam: {id:'rainbow_beam',name:'レインボービーム',cost:'X',type:'attack',rarity:'uncommon',art:'🌈',desc:'まりょく×<b>5</b>の全体ダメージ',effect:(b,t,usedMana)=>G.enemies.forEach(e=>dealDmg(b,e,usedMana*5))},
+  moon_blade:   {id:'moon_blade',name:'ムーンブレード',cost:2,type:'attack',rarity:'uncommon',art:'🌙',desc:'<b>2</b>ダメージを4回',effect:(b,t)=>{for(let i=0;i<4;i++)setTimeout(()=>dealDmg(b,t,2),i*150)}},
+  heart_arrow:  {id:'heart_arrow',name:'ハートアロー',cost:1,type:'attack',rarity:'common',art:'💘',desc:'<b>8</b>ダメージ＋敵をよわくする',effect:(b,t)=>{dealDmg(b,t,8);applyStatus(t,'weak',1)}},
+  sparkle_rush: {id:'sparkle_rush',name:'スパークルラッシュ',cost:1,type:'attack',rarity:'uncommon',art:'✨',desc:'<b>6+まもり</b>ダメージ',effect:(b,t)=>dealDmg(b,t,6+b.shield)},
+  comet_strike: {id:'comet_strike',name:'コメットストライク',cost:2,type:'attack',rarity:'rare',art:'☄️',desc:'<b>18</b>ダメージ',effect:(b,t)=>dealDmg(b,t,18)},
+  angel_blow:   {id:'angel_blow',name:'てんしのいちげき',cost:1,type:'attack',rarity:'rare',art:'👼',desc:'<b>10</b>ダメージ。とどめをさしたらさいだいHP+3',effect:(b,t)=>{const bef=t.hp;dealDmg(b,t,10);if(t.hp<=0&&bef>0){G.player.maxHp+=3;G.player.hp=Math.min(G.player.hp+3,G.player.maxHp);showMsg('さいだいHP+3！')}}},
+  // ── SKILL ──
+  flower_wave:  {id:'flower_wave',name:'フラワーウェーブ',cost:1,type:'skill',rarity:'common',art:'🌊',desc:'<b>5</b>ダメージ＋<b>5</b>まもり',effect:(b,t)=>{dealDmg(b,t,5);gainShield(b,5)}},
+  cheer_up:     {id:'cheer_up',name:'がんばるぞ！',cost:0,type:'skill',rarity:'common',art:'📣',desc:'このターンちから+2（おわりに消える）',effect:(b)=>{b.strength+=2;G.tempBuffs.push({stat:'strength',val:2})}},
+  double_draw:  {id:'double_draw',name:'ダブルドロー',cost:0,type:'skill',rarity:'uncommon',art:'🃏',desc:'2まいドロー。HP-3',effect:(b)=>{drawCards(2);takeDmg(b,3)}},
+  magic_barrier:{id:'magic_barrier',name:'まほうバリア',cost:2,type:'skill',rarity:'uncommon',art:'🔮',desc:'いまのまもりを2ばいにする',effect:(b)=>{b.shield*=2;updatePlayerDisplay()}},
+  healing_light:{id:'healing_light',name:'いやしのひかり',cost:2,type:'skill',rarity:'uncommon',art:'💫',desc:'HP<b>12</b>かいふく',effect:(b)=>heal(b,12)},
+  mirror_guard: {id:'mirror_guard',name:'ミラーガード',cost:1,type:'skill',rarity:'common',art:'🪞',desc:'<b>10</b>まもりとカード1まいドロー',effect:(b)=>{gainShield(b,10);drawCards(1)}},
+  star_dance:   {id:'star_dance',name:'スターダンス',cost:1,type:'skill',rarity:'uncommon',art:'💃',desc:'3まいドロー。このターンドローできなくなる',effect:(b)=>{drawCards(3);G.noDrawThisTurn=true}},
+  // ── POWER ──
+  magic_boost:  {id:'magic_boost',name:'まほうブースト',cost:1,type:'power',rarity:'common',art:'⚡',desc:'ちから+2（えいきゅう）',effect:(b)=>{b.strength+=2;showMsg('ちから+2！')}},
+  fairy_ring:   {id:'fairy_ring',name:'フェアリーリング',cost:1,type:'power',rarity:'uncommon',art:'🧚',desc:'まいターン終了時、まほう2で全体攻撃',effect:(b)=>{G.powers.push({id:'fairy_ring',ico:'🧚',desc:'まいターン全体2ダメ'})}},
+  princess_aura:{id:'princess_aura',name:'プリンセスオーラ',cost:2,type:'power',rarity:'rare',art:'👑',desc:'まいターン開始時、ちから+2',effect:(b)=>{G.powers.push({id:'princess_aura',ico:'👑',desc:'まいターンちから+2'})}},
+  love_power:   {id:'love_power',name:'ラブパワー',cost:1,type:'power',rarity:'uncommon',art:'💕',desc:'まもり獲得ごとに敵に3ダメージ',effect:(b)=>{G.powers.push({id:'love_power',ico:'💕',desc:'まもり→3ダメ'})}},
+  // ── SPECIAL ──
+  wish_star:    {id:'wish_star',name:'ねがいのほし',cost:0,type:'attack',rarity:'rare',art:'🌟',desc:'<b>3</b>ダメージ。消えて手札に戻らない',exhaust:true,effect:(b,t)=>dealDmg(b,t,3)},
+  copy_magic:   {id:'copy_magic',name:'コピーマジック',cost:1,type:'skill',rarity:'uncommon',art:'🪄',desc:'手札のこうげきカードを1まいコピー',effect:(b)=>{const atk=G.hand.find(c=>CARDS[c]?.type==='attack');if(atk){G.hand.push(atk);renderHand();}else showMsg('こうげきカードがない')}},
+  full_bloom:   {id:'full_bloom',name:'フルブルーム',cost:2,type:'attack',rarity:'rare',art:'🌷',desc:'全ての敵に<b>4</b>ダメージ。与えたぶんHP回復',effect:(b)=>{let tot=0;G.enemies.forEach(e=>{const bf=e.hp;dealDmg(b,e,4);tot+=Math.max(0,bf-e.hp)});heal(b,tot);showMsg(`HP+${tot}かいふく！`)}},
+};
+
+// ════════════════════════════════════════════════════
+//  周回システム・やりこみデータ
+// ════════════════════════════════════════════════════
+
+// 周回ボス（2周目以降に出現）
+const NG_BOSSES = {
+  star_princess: {name:'ほしのプリンセス',art:'⭐',hp:320,maxHp:320,boss:true,
+    actions:[{act:'attack',dmg:24,label:'スターバースト'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+4},label:'ほしのちから'},{act:'attack',dmg:35,label:'ギャラクシービーム'},{act:'defend',shield:20,label:'ほしのたて'},{act:'attack',dmg:28}]},
+  candy_witch: {name:'キャンディまじょ',art:'🍭',hp:280,maxHp:280,boss:true,
+    actions:[{act:'attack',dmg:18,label:'あまいどく'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+3},label:'まほうのあめ'},{act:'attack',dmg:28,label:'キャンディストーム'},{act:'attack',dmg:22}],poisonOnHit:2},
+  ice_queen: {name:'こおりのじょおう',art:'❄️',hp:350,maxHp:350,boss:true,
+    actions:[{act:'attack',dmg:26,label:'ブリザード'},{act:'defend',shield:25,label:'こおりのよろい'},{act:'attack',dmg:38,label:'アイスエイジ'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+5},label:'ふぶき'}]},
+  shadow_mage: {name:'やみのまどうし',art:'🌑',hp:400,maxHp:400,boss:true,
+    actions:[{act:'attack',dmg:30,label:'やみのまほう'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+5},label:'やみのちから'},{act:'attack',dmg:42,label:'ブラックホール'},{act:'attack',dmg:28},{act:'defend',shield:22,label:'やみのたて'}]},
+  dragon_princess:{name:'りゅうのプリンセス',art:'🐲',hp:450,maxHp:450,boss:true,
+    actions:[{act:'attack',dmg:32,label:'りゅうのほのお'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+6},label:'りゅうのちから'},{act:'attack',dmg:45,label:'ドラゴンブレス'},{act:'attack',dmg:35},{act:'defend',shield:28,label:'りゅうのうろこ'}]},
+};
+
+// 強化カード（クリア後に解放）
+const NG_CARDS = {
+  // 周回2
+  mega_beam: {id:'mega_beam',name:'メガビーム★',cost:3,type:'attack',rarity:'rare',art:'🌈',
+    desc:'全ての敵に<b>30</b>ダメージ',effect:(b)=>G.enemies.forEach(e=>dealDmg(b,e,30)),ng:2},
+  rainbow_shield:{id:'rainbow_shield',name:'レインボーシールド★',cost:2,type:'skill',rarity:'rare',art:'🛡',
+    desc:'<b>20</b>まもり＋2まいドロー',effect:(b)=>{gainShield(b,20);drawCards(2)},ng:2},
+  star_burst:{id:'star_burst',name:'スターバースト★',cost:2,type:'attack',rarity:'rare',art:'💥',
+    desc:'<b>25</b>ダメージ＋やけど3',effect:(b,t)=>{dealDmg(b,t,25);applyStatus(t,'burn',3)},ng:2},
+  // 周回3
+  infinity_wand:{id:'infinity_wand',name:'インフィニティワンド★★',cost:4,type:'attack',rarity:'rare',art:'♾',
+    desc:'まりょく×<b>8</b>の全体ダメージ',effect:(b,t,um)=>G.enemies.forEach(e=>dealDmg(b,e,um*8)),ng:3},
+  goddess_aura:{id:'goddess_aura',name:'めがみのオーラ★★',cost:3,type:'power',rarity:'rare',art:'✨',
+    desc:'まいターン開始: ちから+3・まもり+5',effect:(b)=>{G.powers.push({id:'goddess_aura',ico:'✨',desc:'毎ターンちから+3まもり+5'})},ng:3},
+  miracle_heal:{id:'miracle_heal',name:'ミラクルヒール★★',cost:2,type:'skill',rarity:'rare',art:'💖',
+    desc:'HP<b>30</b>かいふく＋まもり<b>15</b>',effect:(b)=>{heal(b,30);gainShield(b,15)},ng:3},
+  // 周回4
+  absolute_zero:{id:'absolute_zero',name:'アブソリュートゼロ★★★',cost:5,type:'attack',rarity:'rare',art:'❄',
+    desc:'全ての敵に<b>50</b>ダメージ＋凍結',effect:(b)=>G.enemies.forEach(e=>{dealDmg(b,e,50);applyStatus(e,'sealed',2)}),ng:4},
+  eternal_bloom:{id:'eternal_bloom',name:'エターナルブルーム★★★',cost:3,type:'power',rarity:'rare',art:'🌸',
+    desc:'全カードのダメージ・シールド+5（えいきゅう）',effect:(b)=>{G.powers.push({id:'eternal_bloom',ico:'🌸'});Object.values(CARDS).forEach(c=>{c.desc=c.desc.replace(/<b>(\d+)<\/b>/g,(m,n)=>`<b>${parseInt(n)+5}</b>`)})},ng:4},
+};
+
+// 周回追加装備
+const NG_EQUIPS = {
+  dress:[
+    {id:'dress_galaxy',name:'ぎんがドレス★',rarity:'legend',art:'dress_galaxy',
+     stats:{hp:30,def:4,strength:3},desc:'HP+30 まもり+4 ちから+3',special:'周回2以降',ng:2},
+    {id:'dress_divine',name:'めがみドレス★★',rarity:'legend',art:'dress_divine',
+     stats:{hp:40,def:5,strength:5},desc:'HP+40 まもり+5 ちから+5',special:'周回3以降',ng:3},
+  ],
+  hat:[
+    {id:'hat_galaxy',name:'ぎんがハット★',rarity:'legend',art:'hat_galaxy',
+     stats:{mp:3,strength:3},desc:'まりょく+3 ちから+3',special:'周回2以降',ng:2},
+    {id:'hat_divine',name:'めがみのかんむり★★',rarity:'legend',art:'hat_divine',
+     stats:{mp:3,strength:5,hp:15},desc:'まりょく+3 ちから+5 HP+15',special:'周回3以降',ng:3},
+  ],
+  wand:[
+    {id:'wand_galaxy',name:'ぎんがワンド★',rarity:'legend',art:'wand_galaxy',
+     stats:{strength:9},desc:'ちから+9',special:'周回2以降',ng:2},
+    {id:'wand_divine',name:'めがみのつえ★★',rarity:'legend',art:'wand_divine',
+     stats:{strength:12},desc:'ちから+12',special:'周回3以降',ng:3},
+  ],
+  acc:[
+    {id:'acc_galaxy',name:'ぎんがペンダント★',rarity:'legend',art:'acc_galaxy',
+     stats:{hp:14,mp:2,strength:4},desc:'HP+14 まりょく+2 ちから+4',special:'周回2以降',ng:2},
+    {id:'acc_divine',name:'めがみのかがみ★★',rarity:'legend',art:'acc_divine',
+     stats:{hp:20,mp:3,strength:6},desc:'HP+20 まりょく+3 ちから+6',special:'周回3以降',ng:3},
+  ],
+};
+
+// 周回ごとのメッセージ
+const CYCLE_MESSAGES = [
+  '',
+  '⭐ 1周クリア！より強い敵と装備が解放された！',
+  '🌟 2周クリア！伝説の装備と強化カードが解放！',
+  '💫 3周クリア！究極の装備が解放！神話難易度へ！',
+  '🌸 4周クリア！すべてを解放した真の勇者！',
+];
+
+// 周回スケール（HPと攻撃力の倍率）
+function getCycleScale(cycle) {
+  return {
+    1: {hp:1.0, atk:1.0, label:'ふつう'},
+    2: {hp:1.4, atk:1.35, label:'⭐ むずかしい'},
+    3: {hp:1.85, atk:1.75, label:'🌟 とてもむずかしい'},
+    4: {hp:2.4, atk:2.2, label:'💫 しんわ難易度'},
+    5: {hp:3.0, atk:2.8, label:'🌸 かいしん難易度'},
+  }[cycle] || {hp: 1 + (cycle-1)*0.6, atk: 1 + (cycle-1)*0.5, label:`⭐×${cycle-1} 超難易度`};
+}
+
+
+// ════════════════════════════════════════════════════
+//  ENEMY DATABASE — cute but scary monsters
+// ════════════════════════════════════════════════════
+const ENEMIES = {
+  slimechan:  {name:'スライムちゃん',art:'🟢',hp:28,maxHp:28,actions:[{act:'attack',dmg:6,label:'べちょ攻撃'},{act:'attack',dmg:6},{act:'defend',shield:5,label:'かたくなる'}]},
+  ghost_ko:   {name:'ゴーストこ',art:'👻',hp:36,maxHp:36,actions:[{act:'attack',dmg:10,label:'おどかす'},{act:'attack',dmg:10},{act:'attack',dmg:7}],evade:0.2},
+  evil_flower:{name:'わるいおはな',art:'🌻',hp:44,maxHp:44,actions:[{act:'attack',dmg:8,label:'はなびらこうげき'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+2},label:'せいちょう'},{act:'attack',dmg:9}]},
+  bat_hime:   {name:'バットひめ',art:'🦇',hp:40,maxHp:40,actions:[{act:'attack',dmg:12,label:'つばさこうげき'},{act:'attack',dmg:12},{act:'attack',dmg:8}]},
+  dark_cat:   {name:'やみのねこ',art:'🐱',hp:55,maxHp:55,actions:[{act:'attack',dmg:13,label:'ひっかく'},{act:'attack',dmg:9},{act:'defend',shield:8,label:'かわす'}],evade:0.15},
+  pumpkin_kun:{name:'かぼちゃくん',art:'🎃',hp:65,maxHp:65,actions:[{act:'attack',dmg:14,label:'おばけびっくり'},{act:'attack',dmg:14},{act:'attack',dmg:10}]},
+  witch_neko: {name:'まじょねこ',art:'🐈‍⬛',hp:58,maxHp:58,actions:[{act:'attack',dmg:10,label:'くろまほう'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+2},label:'ちからをためる'},{act:'attack',dmg:13}],poisonOnHit:1},
+
+  // 追加通常敵
+  ribbon_fairy:{name:'リボンようせい',art:'🧚',hp:32,maxHp:32,
+    actions:[{act:'attack',dmg:7,label:'ようせいのひかり'},{act:'defend',shield:6,label:'ようせいのたて'},{act:'attack',dmg:9}]},
+  candy_ghost: {name:'キャンディおばけ',art:'👻',hp:42,maxHp:42,
+    actions:[{act:'attack',dmg:9,label:'あまいどく'},{act:'attack',dmg:12},{act:'buff',fn:e=>{e.strength=(e.strength||0)+2},label:'ふくれる'}],evade:0.1},
+  star_slime:  {name:'スタースライム',art:'⭐',hp:50,maxHp:50,
+    actions:[{act:'attack',dmg:11,label:'スターつぶて'},{act:'defend',shield:8,label:'かたまる'},{act:'attack',dmg:11}]},
+  mushroom_elf:{name:'きのこエルフ',art:'🍄',hp:46,maxHp:46,
+    actions:[{act:'attack',dmg:8,label:'きのこほうし'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+3},label:'おおきくなる'},{act:'attack',dmg:14}]},
+  ice_fairy:   {name:'こおりようせい',art:'❄️',hp:52,maxHp:52,
+    actions:[{act:'attack',dmg:10,label:'こおりのかけら'},{act:'attack',dmg:14,label:'ふぶき'},{act:'defend',shield:6}]},
+  fire_fox:    {name:'ほのおぎつね',art:'🦊',hp:60,maxHp:60,
+    actions:[{act:'attack',dmg:13,label:'ほのおのキック'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+2},label:'ほのおをまとう'},{act:'attack',dmg:16}]},
+  moon_rabbit: {name:'つきのウサギ',art:'🐇',hp:48,maxHp:48,
+    actions:[{act:'attack',dmg:9,label:'つきのキック'},{act:'attack',dmg:9},{act:'defend',shield:10,label:'すばやくかわす'}],evade:0.2},
+  dark_butterfly:{name:'やみのちょうちょ',art:'🦋',hp:55,maxHp:55,
+    actions:[{act:'attack',dmg:11,label:'やみのこな'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+2},label:'変身'},{act:'attack',dmg:15}]},
+  // 追加エリート
+  crystal_golem:{name:'クリスタルゴーレム',art:'💎',hp:110,maxHp:110,elite:true,
+    actions:[{act:'attack',dmg:20,label:'クリスタルパンチ'},{act:'defend',shield:18,label:'クリスタルのよろい'},{act:'attack',dmg:24},{act:'buff',fn:e=>{e.strength=(e.strength||0)+3},label:'パワーアップ'}]},
+  thunder_tiger:{name:'かみなりトラ',art:'🐯',hp:100,maxHp:100,elite:true,
+    actions:[{act:'attack',dmg:22,label:'かみなりのひっかく'},{act:'attack',dmg:18},{act:'buff',fn:e=>{e.strength=(e.strength||0)+4},label:'でんきをためる'},{act:'attack',dmg:26}]},
+  // ELITE
+  shadow_queen:{name:'シャドウクイーン',art:'🌑',hp:90,maxHp:90,elite:true,actions:[{act:'attack',dmg:18,label:'やみのつるぎ'},{act:'attack',dmg:14},{act:'defend',shield:14,label:'やみのたて'}]},
+  ice_dragon: {name:'こおりドラゴン',art:'🐉',hp:85,maxHp:85,elite:true,actions:[{act:'attack',dmg:20,label:'こおりのブレス'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+3},label:'ちからアップ'},{act:'attack',dmg:22}]},
+  // BOSS
+  dark_knight:{name:'やみのきし',art:'⚔️',hp:180,maxHp:180,boss:true,actions:[{act:'attack',dmg:16,label:'くらやみぎり'},{act:'attack',dmg:22,label:'おおぎり'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+3},label:'ちからかいほう'},{act:'attack',dmg:14}]},
+  moon_witch: {name:'つきのまじょ',art:'🌕',hp:140,maxHp:140,boss:true,actions:[{act:'attack',dmg:13,label:'つきのまほう'},{act:'attack',dmg:20,label:'フルムーンビーム'},{act:'defend',shield:14,label:'まほうのたて'}]},
+  evil_queen: {name:'わるいおうじょ',art:'👑',hp:260,maxHp:260,boss:true,actions:[{act:'attack',dmg:22,label:'おうじょのいかり'},{act:'attack',dmg:30,label:'さいごのまほう'},{act:'buff',fn:e=>{e.strength=(e.strength||0)+4},label:'おうじょパワー'},{act:'attack',dmg:18}]},
+};
+
+// ════════════════════════════════════════════════════
+//  EVENTS — cute/magical
+// ════════════════════════════════════════════════════
+const EVENTS=[
+  {
+    title:'🌸 まほうのせんせい',
+    text:'ふしぎなおばあさんが「わたしのでしになれば、すてきなちからをさずけよう」といっています。',
+    choices:[
+      {text:'でしになる（HP-5）',effect:g=>{takeDmg(g.player,5);g.player.strength+=2;showMsg('ちから+2！')},label:'-5HP、ちから+2'},
+      {text:'おことわりします',effect:()=>{},label:'なにもなし'},
+    ]
+  },
+  {
+    title:'🎁 ふしぎなおくりもの',
+    text:'みちばたにかわいいはこがおいてある。なかになにかはいっているみたい！',
+    choices:[
+      {text:'あけてみる',effect:g=>{const r=Math.random();if(r<0.6){g.player.gold+=50;showMsg('🌟+50！')}else{takeDmg(g.player,8);showMsg('おばけがでた！HP-8')}},label:'50スター か HP-8'},
+      {text:'そのままにする',effect:()=>{},label:'なにもなし'},
+    ]
+  },
+  {
+    title:'🧚 まよっているようせい',
+    text:'ちいさなようせいがみちにまよっています。いっしょにかえってあげたら、おれいをしてくれそう。',
+    choices:[
+      {text:'おうちへとどける',effect:g=>{g.player.gold+=40;showMsg('🌟+40！')},label:'+40スター'},
+      {text:'いそいでいるのでむり',effect:()=>{},label:'なにもなし'},
+    ]
+  },
+  {
+    title:'🍰 まほうのケーキ',
+    text:'あまいにおいがする。まほうのケーキやさんがあった！ひとつたべると元気がでそう。',
+    choices:[
+      {text:'たべる',effect:g=>{const r=Math.random();if(r<0.5){heal(g.player,20);showMsg('HP+20！')}else if(r<0.8){g.player.maxHp+=5;g.player.hp=Math.min(g.player.hp+5,g.player.maxHp);showMsg('さいだいHP+5！')}else{takeDmg(g.player,6);showMsg('おなかいたい…HP-6')}},label:'ランダム効果'},
+      {text:'たべない',effect:()=>{},label:'なにもなし'},
+    ]
+  },
+];
+
+
+// ════════════════════════════════════════════════════
+//  SVG CARD ART LIBRARY — 各カード専用イラスト
+// ════════════════════════════════════════════════════
+const CARD_SVG = {
+  hana_kick:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fce7f3"/><ellipse cx="40" cy="54" rx="20" ry="4" fill="rgba(244,114,182,0.1)"/><path d="M34 52 Q36 38 42 28 Q46 20 50 16" stroke="#ec4899" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 16 Q56 12 60 14 Q63 18 58 22 Q54 24 50 16Z" fill="#f472b6"/><ellipse cx="50" cy="16" rx="7" ry="3.5" fill="#be185d" transform="rotate(-20,50,16)"/><g opacity="0.85"><ellipse cx="18" cy="26" rx="7" ry="4" fill="#fda4af" transform="rotate(-30,18,26)"/><ellipse cx="20" cy="22" rx="7" ry="4" fill="#fda4af" transform="rotate(20,20,22)"/><ellipse cx="14" cy="22" rx="7" ry="4" fill="#fda4af" transform="rotate(70,14,22)"/><ellipse cx="12" cy="28" rx="7" ry="4" fill="#fecdd3" transform="rotate(130,12,28)"/><ellipse cx="18" cy="30" rx="7" ry="4" fill="#fecdd3" transform="rotate(160,18,30)"/><circle cx="16" cy="25" r="3" fill="#fb7185"/></g><path d="M52 18 Q62 16 68 20 Q64 24 52 18Z" fill="rgba(244,114,182,0.4)"/><path d="M54 16 Q66 10 72 14 Q68 18 54 16Z" fill="rgba(244,114,182,0.25)"/></svg>`,
+
+  tate_heart:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#eff6ff"/><path d="M40 54 L14 32 Q10 22 18 16 Q28 10 36 18 L40 22 L44 18 Q52 10 62 16 Q70 22 66 32 Z" fill="#fda4af" opacity="0.25"/><path d="M40 50 L16 30 Q13 21 20 16 Q29 11 37 19 L40 23 L43 19 Q51 11 60 16 Q67 21 64 30 Z" fill="#fb7185" opacity="0.45"/><path d="M40 46 L18 28 Q16 20 22 15 Q30 10 38 18 L40 22 L42 18 Q50 10 58 15 Q64 20 62 28 Z" fill="none" stroke="#ec4899" stroke-width="2"/><path d="M26 18 Q30 14 36 16" stroke="rgba(255,255,255,0.8)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="40" cy="32" r="4" fill="rgba(255,255,255,0.6)"/><g opacity="0.6" transform="translate(55,14) scale(0.65)"><path d="M8 13 L2 7 Q0 3 3 1.5 Q6 0 8 3 L8 3 Q10 0 13 1.5 Q16 3 14 7 Z" fill="#fda4af"/></g></svg>`,
+
+  star_shower:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="ss2" cx="50%" cy="40%"><stop offset="0%" stop-color="#fefce8"/><stop offset="100%" stop-color="#fef08a"/></radialGradient></defs><rect width="80" height="62" fill="url(#ss2)"/><polygon points="40,10 43,20 54,20 46,26.5 49,36.5 40,30 31,36.5 34,26.5 26,20 37,20" fill="#f59e0b" opacity="0.9"/><polygon points="40,13 42.3,20.5 50,20.5 44.2,25 46.5,32.5 40,28 33.5,32.5 35.8,25 30,20.5 37.7,20.5" fill="#fef08a"/><line x1="40" y1="36" x2="28" y2="52" stroke="rgba(251,191,36,0.45)" stroke-width="1.5"/><line x1="40" y1="36" x2="40" y2="56" stroke="rgba(251,191,36,0.5)" stroke-width="1.5"/><line x1="40" y1="36" x2="52" y2="52" stroke="rgba(251,191,36,0.45)" stroke-width="1.5"/><circle cx="28" cy="52" r="2.5" fill="#fbbf24" opacity="0.6"/><circle cx="40" cy="56" r="3" fill="#f59e0b" opacity="0.7"/><circle cx="52" cy="52" r="2.5" fill="#fbbf24" opacity="0.6"/></svg>`,
+
+  twin_wand:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#f5f3ff"/><g transform="rotate(-20,26,36)"><rect x="22" y="10" width="8" height="40" rx="4" fill="#a855f7"/><rect x="23" y="10" width="3" height="40" rx="2" fill="rgba(255,255,255,0.35)"/><circle cx="26" cy="8" r="7" fill="#c084fc"/><circle cx="26" cy="8" r="4" fill="#e9d5ff"/><circle cx="26" cy="8" r="2" fill="white"/></g><g transform="rotate(20,54,36)"><rect x="50" y="10" width="8" height="40" rx="4" fill="#ec4899"/><rect x="51" y="10" width="3" height="40" rx="2" fill="rgba(255,255,255,0.35)"/><circle cx="54" cy="8" r="7" fill="#f472b6"/><circle cx="54" cy="8" r="4" fill="#fbcfe8"/><circle cx="54" cy="8" r="2" fill="white"/></g><path d="M26 4 Q40 16 54 4" stroke="rgba(192,132,252,0.5)" stroke-width="1.5" fill="none" stroke-dasharray="3,2"/><circle cx="14" cy="28" r="2" fill="#c084fc" opacity="0.7"/><circle cx="66" cy="22" r="2" fill="#f472b6" opacity="0.7"/><circle cx="40" cy="16" r="2.5" fill="#fbbf24" opacity="0.8"/></svg>`,
+
+  rose_cannon:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fff1f2"/><g transform="translate(40,30)"><ellipse cx="0" cy="-8" rx="12" ry="9" fill="#fda4af" transform="rotate(-30)"/><ellipse cx="0" cy="-8" rx="12" ry="9" fill="#fb7185" transform="rotate(30)"/><ellipse cx="0" cy="-8" rx="12" ry="9" fill="#fda4af" transform="rotate(90)"/><ellipse cx="0" cy="-8" rx="12" ry="9" fill="#fecdd3" transform="rotate(150)"/><ellipse cx="0" cy="-8" rx="12" ry="9" fill="#fb7185" transform="rotate(210)"/><ellipse cx="0" cy="-8" rx="12" ry="9" fill="#fda4af" transform="rotate(270)"/><circle cx="0" cy="0" r="7" fill="#e11d48"/><circle cx="0" cy="0" r="4.5" fill="#f43f5e"/><circle cx="-1" cy="-1" r="2" fill="rgba(255,255,255,0.5)"/></g><path d="M40 52 Q38 60 36 62" stroke="#16a34a" stroke-width="2" fill="none"/><ellipse cx="34" cy="58" rx="5" ry="2.5" fill="#22c55e" transform="rotate(-30,34,58)"/><line x1="40" y1="14" x2="40" y2="6" stroke="rgba(244,63,94,0.5)" stroke-width="2"/><line x1="52" y1="18" x2="60" y2="10" stroke="rgba(244,63,94,0.4)" stroke-width="1.5"/><line x1="28" y1="18" x2="20" y2="10" stroke="rgba(244,63,94,0.4)" stroke-width="1.5"/></svg>`,
+
+  ribbon_slash:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fff0f6"/><path d="M8 54 Q20 26 40 32 Q60 38 72 10" stroke="#ec4899" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/><path d="M8 50 Q22 24 40 30 Q58 36 72 6" stroke="#f9a8d4" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.5"/><g transform="translate(40,32)"><path d="M0,-6 Q-14,-14 -16,-4 Q-14,6 0,0 Q14,6 16,-4 Q14,-14 0,-6Z" fill="#ec4899"/><circle cx="0" cy="-3" r="4" fill="#be185d"/><circle cx="0" cy="-3" r="2.5" fill="#f472b6"/><circle cx="-0.5" cy="-3.5" r="1" fill="rgba(255,255,255,0.6)"/></g><circle cx="20" cy="46" r="2" fill="#fda4af" opacity="0.8"/><circle cx="60" cy="18" r="2" fill="#fda4af" opacity="0.8"/></svg>`,
+
+  petal_storm:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fff7ed"/><path d="M40 31 Q52 15 66 21 Q76 29 68 43 Q58 55 42 53 Q24 51 16 39 Q8 25 20 15 Q32 5 44 11" stroke="rgba(251,146,60,0.4)" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="14" cy="22" rx="6" ry="3.5" fill="#fda4af" opacity="0.65" transform="rotate(40,14,22)"/><ellipse cx="66" cy="14" rx="6" ry="3.5" fill="#fb923c" opacity="0.6" transform="rotate(-20,66,14)"/><ellipse cx="70" cy="44" rx="6" ry="3.5" fill="#fda4af" opacity="0.65" transform="rotate(70,70,44)"/><ellipse cx="20" cy="54" rx="6" ry="3.5" fill="#fb923c" opacity="0.6" transform="rotate(130,20,54)"/><ellipse cx="54" cy="58" rx="5" ry="3" fill="#fda4af" opacity="0.5" transform="rotate(-40,54,58)"/><circle cx="40" cy="31" r="9" fill="rgba(251,146,60,0.2)"/><circle cx="40" cy="31" r="5.5" fill="#fb923c" opacity="0.7"/><circle cx="40" cy="31" r="2.5" fill="#fed7aa"/></svg>`,
+
+  rainbow_beam:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rb2" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#f87171"/><stop offset="20%" stop-color="#fb923c"/><stop offset="40%" stop-color="#facc15"/><stop offset="60%" stop-color="#4ade80"/><stop offset="80%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#c084fc"/></linearGradient></defs><rect width="80" height="62" fill="#f0fdf4"/><rect x="0" y="24" width="80" height="14" fill="url(#rb2)" rx="7" opacity="0.85"/><rect x="0" y="27" width="80" height="8" fill="url(#rb2)" rx="4" opacity="0.45"/><ellipse cx="40" cy="31" rx="36" ry="16" fill="none" stroke="rgba(192,132,252,0.3)" stroke-width="2"/><circle cx="6" cy="31" r="5.5" fill="rgba(248,113,113,0.4)"/><circle cx="74" cy="31" r="5.5" fill="rgba(192,132,252,0.4)"/><polygon points="40,8 41.2,12.5 45.5,12.5 42.2,15 43.4,19.5 40,17 36.6,19.5 37.8,15 34.5,12.5 38.8,12.5" fill="#facc15" opacity="0.8"/><polygon points="40,43 41.2,47 45,47 42,49.5 43.2,53.5 40,51 36.8,53.5 38,49.5 35,47 38.8,47" fill="#c084fc" opacity="0.6"/></svg>`,
+
+  moon_blade:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="mb3" cx="50%" cy="30%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#312e81"/></radialGradient></defs><rect width="80" height="62" fill="url(#mb3)"/><circle cx="32" cy="22" r="14" fill="#fef9c3" opacity="0.9"/><circle cx="38" cy="18" r="11" fill="#1e1b4b"/><path d="M52 30 Q62 34 66 44 Q61 52 51 50 Q38 44 34 36 Q30 28 36 22 Q42 16 48 20 Q54 24 52 30Z" fill="rgba(196,181,253,0.5)" stroke="#a5b4fc" stroke-width="1.5"/><path d="M54 28 Q62 32 64 42" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="14" cy="12" r="1.5" fill="white" opacity="0.7"/><circle cx="22" cy="6" r="1" fill="white" opacity="0.6"/><circle cx="64" cy="8" r="1.5" fill="white" opacity="0.8"/><circle cx="14" cy="52" r="1" fill="#a5b4fc" opacity="0.6"/></svg>`,
+
+  heart_arrow:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fff0f6"/><line x1="14" y1="52" x2="62" y2="10" stroke="#be185d" stroke-width="2.5" stroke-linecap="round"/><polygon points="62,10 54,14 58,18" fill="#be185d"/><path d="M14 52 Q10 46 16 44" stroke="#f9a8d4" stroke-width="2" fill="none"/><path d="M14 52 Q8 50 12 44" stroke="#fda4af" stroke-width="1.5" fill="none"/><g transform="translate(38,30) scale(1.2)"><path d="M0,6 L-8,-1 Q-10,-7 -5,-8 Q0,-9 0,-5 Q0,-9 5,-8 Q10,-7 8,-1 Z" fill="#f43f5e"/><circle cx="-3" cy="-3" r="1.5" fill="rgba(255,255,255,0.5)"/></g><circle cx="22" cy="44" r="2" fill="#fda4af" opacity="0.7"/><circle cx="54" cy="14" r="2" fill="#fda4af" opacity="0.7"/></svg>`,
+
+  sparkle_rush:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fefce8"/><circle cx="40" cy="31" r="22" fill="rgba(251,191,36,0.08)"/><circle cx="40" cy="31" r="7" fill="#fef08a"/><circle cx="40" cy="31" r="4" fill="white"/><line x1="40" y1="8" x2="40" y2="14" stroke="rgba(251,191,36,0.6)" stroke-width="2"/><line x1="40" y1="48" x2="40" y2="54" stroke="rgba(251,191,36,0.6)" stroke-width="2"/><line x1="17" y1="31" x2="23" y2="31" stroke="rgba(251,191,36,0.6)" stroke-width="2"/><line x1="57" y1="31" x2="63" y2="31" stroke="rgba(251,191,36,0.6)" stroke-width="2"/><line x1="24" y1="15" x2="28.2" y2="19.2" stroke="rgba(251,191,36,0.5)" stroke-width="1.5"/><line x1="51.8" y1="42.8" x2="56" y2="47" stroke="rgba(251,191,36,0.5)" stroke-width="1.5"/><line x1="56" y1="15" x2="51.8" y2="19.2" stroke="rgba(251,191,36,0.5)" stroke-width="1.5"/><line x1="28.2" y1="42.8" x2="24" y2="47" stroke="rgba(251,191,36,0.5)" stroke-width="1.5"/><circle cx="40" cy="8" r="3" fill="#fbbf24" opacity="0.7"/><circle cx="40" cy="54" r="3" fill="#fbbf24" opacity="0.7"/><circle cx="17" cy="31" r="3" fill="#fbbf24" opacity="0.7"/><circle cx="63" cy="31" r="3" fill="#fbbf24" opacity="0.7"/></svg>`,
+
+  comet_strike:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cs2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(253,224,71,0)"/><stop offset="100%" stop-color="#fde047"/></linearGradient></defs><rect width="80" height="62" fill="#0f0f23"/><path d="M10 8 Q32 28 62 52" stroke="url(#cs2)" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.4"/><path d="M16 8 Q36 26 62 50" stroke="url(#cs2)" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.55"/><path d="M22 10 Q40 26 62 48" stroke="rgba(253,224,71,0.75)" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="62" cy="50" r="9" fill="#fde047"/><circle cx="62" cy="50" r="5.5" fill="#fef9c3"/><circle cx="62" cy="50" r="2.5" fill="white"/><circle cx="62" cy="50" r="13" fill="none" stroke="rgba(253,224,71,0.3)" stroke-width="2"/><circle cx="20" cy="48" r="1.2" fill="white" opacity="0.5"/><circle cx="46" cy="10" r="1.5" fill="white" opacity="0.7"/><circle cx="14" cy="28" r="1" fill="rgba(253,224,71,0.6)"/></svg>`,
+
+  angel_blow:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fffbeb"/><path d="M40 34 Q22 26 14 14 Q16 6 24 8 Q32 10 38 26Z" fill="rgba(255,255,255,0.85)" stroke="#fde68a" stroke-width="1"/><path d="M40 34 Q58 26 66 14 Q64 6 56 8 Q48 10 42 26Z" fill="rgba(255,255,255,0.85)" stroke="#fde68a" stroke-width="1"/><path d="M38 26 Q30 18 22 14" stroke="rgba(253,230,138,0.6)" stroke-width="1" fill="none"/><path d="M42 26 Q50 18 58 14" stroke="rgba(253,230,138,0.6)" stroke-width="1" fill="none"/><circle cx="40" cy="26" r="9" fill="#fde68a" opacity="0.8"/><circle cx="40" cy="26" r="5.5" fill="#fef9c3"/><ellipse cx="40" cy="14" rx="10" ry="3" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.7"/><circle cx="20" cy="50" r="2" fill="#fbbf24" opacity="0.6"/><circle cx="60" cy="54" r="2.5" fill="#fde68a" opacity="0.7"/><circle cx="40" cy="56" r="2" fill="#fbbf24" opacity="0.5"/></svg>`,
+
+  flower_wave:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#ecfdf5"/><path d="M0 46 Q20 34 40 42 Q60 50 80 38" fill="none" stroke="#6ee7b7" stroke-width="3" opacity="0.7"/><path d="M0 52 Q20 40 40 48 Q60 56 80 44" fill="none" stroke="#34d399" stroke-width="2" opacity="0.5"/><path d="M0 40 Q20 28 40 36 Q60 44 80 32" fill="none" stroke="#a7f3d0" stroke-width="1.5" opacity="0.4"/><g transform="translate(40,30)"><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#6ee7b7" transform="rotate(0)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#34d399" transform="rotate(60)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#6ee7b7" transform="rotate(120)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#a7f3d0" transform="rotate(180)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#6ee7b7" transform="rotate(240)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#34d399" transform="rotate(300)"/><circle cx="0" cy="0" r="5" fill="#059669"/><circle cx="0" cy="0" r="3" fill="#6ee7b7"/></g><circle cx="14" cy="48" r="3" fill="rgba(110,231,183,0.5)"/><circle cx="66" cy="40" r="3" fill="rgba(110,231,183,0.5)"/></svg>`,
+
+  cheer_up:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fff7ed"/><path d="M24 34 L40 24 L40 40 L24 40Z" fill="#f97316"/><path d="M40 24 L62 14 L62 50 L40 40Z" fill="#fb923c"/><rect x="16" y="32" width="12" height="10" rx="3" fill="#ea580c"/><path d="M62 26 Q70 32 62 38" stroke="#fbbf24" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M62 20 Q74 32 62 44" stroke="#fde68a" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/><path d="M62 14 Q78 32 62 50" stroke="rgba(253,230,138,0.35)" stroke-width="1" fill="none" stroke-linecap="round"/><polygon points="30,14 31.5,19 36.5,19 32.5,22 34,27 30,24 26,27 27.5,22 23.5,19 28.5,19" fill="#fbbf24" opacity="0.8"/></svg>`,
+
+  double_draw:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#f5f3ff"/><g transform="rotate(-8,30,36)"><rect x="14" y="16" width="32" height="44" rx="4" fill="white" stroke="#c084fc" stroke-width="1.5"/><rect x="16" y="18" width="28" height="40" rx="3" fill="#f5f3ff"/><circle cx="30" cy="34" r="8" fill="#e9d5ff" stroke="#c084fc" stroke-width="1"/><polygon points="30,26 32,32.5 38.5,32.5 33.6,36.5 35.6,43 30,39 24.4,43 26.4,36.5 21.5,32.5 28,32.5" fill="#c084fc" opacity="0.8"/></g><g transform="rotate(8,50,36)"><rect x="34" y="16" width="32" height="44" rx="4" fill="white" stroke="#f472b6" stroke-width="1.5"/><rect x="36" y="18" width="28" height="40" rx="3" fill="#fff0f6"/><circle cx="50" cy="34" r="8" fill="#fce7f3" stroke="#f472b6" stroke-width="1"/><path d="M50,26 L52,33 L59,33 L53.8,37 L56,44 L50,40 L44,44 L46.2,37 L41,33 L48,33 Z" fill="#f472b6" opacity="0.8"/></g><path d="M36 14 Q40 8 44 14" stroke="#a855f7" stroke-width="1.5" fill="none" stroke-linecap="round"/><polygon points="44,14 41,10 47,10" fill="#a855f7" opacity="0.7"/></svg>`,
+
+  magic_barrier:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#eff6ff"/><circle cx="40" cy="31" r="24" fill="none" stroke="rgba(96,165,250,0.3)" stroke-width="1.5"/><circle cx="40" cy="31" r="18" fill="none" stroke="rgba(96,165,250,0.4)" stroke-width="1"/><polygon points="40,11 46,22 57,22 51,31 57,40 46,40 40,51 34,40 23,40 29,31 23,22 34,22" fill="none" stroke="#60a5fa" stroke-width="1.5" opacity="0.6"/><circle cx="40" cy="31" r="16" fill="rgba(147,197,253,0.15)" stroke="#93c5fd" stroke-width="2"/><circle cx="40" cy="7" r="2.5" fill="#60a5fa" opacity="0.8"/><circle cx="61" cy="20" r="2.5" fill="#60a5fa" opacity="0.8"/><circle cx="61" cy="42" r="2.5" fill="#60a5fa" opacity="0.8"/><circle cx="40" cy="55" r="2.5" fill="#60a5fa" opacity="0.8"/><circle cx="19" cy="42" r="2.5" fill="#60a5fa" opacity="0.8"/><circle cx="19" cy="20" r="2.5" fill="#60a5fa" opacity="0.8"/></svg>`,
+
+  healing_light:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#f0fdf4"/><rect x="36" y="8" width="8" height="46" rx="4" fill="rgba(74,222,128,0.3)"/><rect x="16" y="28" width="48" height="8" rx="4" fill="rgba(74,222,128,0.3)"/><circle cx="40" cy="31" r="16" fill="rgba(134,239,172,0.3)"/><circle cx="40" cy="31" r="10" fill="rgba(74,222,128,0.5)"/><circle cx="40" cy="31" r="6" fill="#4ade80"/><circle cx="40" cy="31" r="3" fill="#bbf7d0"/><circle cx="22" cy="16" r="2" fill="#4ade80" opacity="0.6"/><circle cx="58" cy="14" r="2.5" fill="#86efac" opacity="0.7"/><circle cx="18" cy="48" r="2" fill="#4ade80" opacity="0.5"/><circle cx="62" cy="50" r="2" fill="#86efac" opacity="0.6"/></svg>`,
+
+  mirror_guard:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#f8fafc"/><ellipse cx="40" cy="28" rx="22" ry="25" fill="none" stroke="#94a3b8" stroke-width="3"/><ellipse cx="40" cy="28" rx="20" ry="23" fill="rgba(255,255,255,0.8)" stroke="#cbd5e1" stroke-width="1"/><ellipse cx="33" cy="18" rx="6" ry="8" fill="rgba(255,255,255,0.5)" transform="rotate(-15,33,18)"/><path d="M40,34 L34,28 Q32,23 36,22 Q40,21 40,25 Q40,21 44,22 Q48,23 46,28 Z" fill="#fda4af" opacity="0.7"/><rect x="32" y="51" width="16" height="6" rx="3" fill="#94a3b8"/><rect x="28" y="55" width="24" height="4" rx="2" fill="#cbd5e1"/><line x1="56" y1="10" x2="60" y2="6" stroke="#e2e8f0" stroke-width="1.5"/><line x1="58" y1="10" x2="58" y2="6" stroke="#e2e8f0" stroke-width="1.5"/><line x1="56" y1="8" x2="60" y2="8" stroke="#e2e8f0" stroke-width="1.5"/></svg>`,
+
+  magic_boost:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fff7ed"/><path d="M44 6 L34 30 L44 30 L36 56 L54 24 L44 24 L52 6 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round"/><path d="M44 6 L34 30 L44 30 L36 56 L54 24 L44 24 L52 6 Z" fill="rgba(253,224,71,0.4)"/><circle cx="40" cy="31" r="22" fill="rgba(251,191,36,0.07)"/><circle cx="16" cy="20" r="2.5" fill="#fbbf24" opacity="0.6"/><circle cx="64" cy="16" r="2" fill="#fde68a" opacity="0.7"/><circle cx="12" cy="46" r="2" fill="#fbbf24" opacity="0.5"/><circle cx="68" cy="48" r="2.5" fill="#fde68a" opacity="0.6"/></svg>`,
+
+  star_dance:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fdf4ff"/><path d="M18 54 Q28 28 40 34 Q52 40 62 14" stroke="rgba(192,132,252,0.4)" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M18 54 Q28 28 40 34 Q52 40 62 14" stroke="#c084fc" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="18,50 20.5,57.5 28,57.5 22.5,62 24.5,69 18,65 11.5,69 13.5,62 8,57.5 15.5,57.5" fill="#a855f7" opacity="0.7" transform="scale(0.85) translate(3,0)"/><polygon points="40,28 42.5,36 50,36 44.5,40.5 46.5,47.5 40,43 33.5,47.5 35.5,40.5 30,36 37.5,36" fill="#a855f7" opacity="0.85" transform="scale(0.85) translate(6,-2)"/><polygon points="62,8 64.5,16 72,16 66.5,20.5 68.5,27.5 62,23 55.5,27.5 57.5,20.5 52,16 59.5,16" fill="#a855f7" opacity="0.7" transform="scale(0.85) translate(9,-4)"/><circle cx="30" cy="44" r="1.5" fill="#c084fc" opacity="0.6"/><circle cx="52" cy="24" r="1.5" fill="#c084fc" opacity="0.6"/></svg>`,
+
+  fairy_ring:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#ecfdf5"/><circle cx="40" cy="31" r="22" fill="none" stroke="rgba(110,231,183,0.5)" stroke-width="2" stroke-dasharray="4,3"/><circle cx="40" cy="31" r="16" fill="none" stroke="rgba(52,211,153,0.4)" stroke-width="1.5"/><circle cx="40" cy="9" r="4" fill="#6ee7b7" opacity="0.8"/><ellipse cx="37" cy="7" rx="4" ry="2" fill="rgba(167,243,208,0.7)" transform="rotate(-20,37,7)"/><ellipse cx="43" cy="7" rx="4" ry="2" fill="rgba(167,243,208,0.7)" transform="rotate(20,43,7)"/><circle cx="61" cy="20" r="4" fill="#6ee7b7" opacity="0.8"/><ellipse cx="64" cy="18" rx="4" ry="2" fill="rgba(167,243,208,0.7)" transform="rotate(30,64,18)"/><circle cx="61" cy="42" r="4" fill="#6ee7b7" opacity="0.8"/><ellipse cx="64" cy="44" rx="4" ry="2" fill="rgba(167,243,208,0.7)" transform="rotate(-30,64,44)"/><circle cx="40" cy="53" r="4" fill="#6ee7b7" opacity="0.8"/><circle cx="19" cy="42" r="4" fill="#6ee7b7" opacity="0.8"/><circle cx="40" cy="31" r="7" fill="rgba(110,231,183,0.3)"/><circle cx="40" cy="31" r="4" fill="#6ee7b7" opacity="0.7"/></svg>`,
+
+  princess_aura:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fefce8"/><path d="M20 48 L20 32 L30 42 L40 18 L50 42 L60 32 L60 48 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/><rect x="18" y="46" width="44" height="8" rx="3" fill="#f59e0b"/><circle cx="40" cy="30" r="5" fill="#f472b6"/><circle cx="40" cy="30" r="3" fill="#fbcfe8"/><circle cx="26" cy="40" r="3.5" fill="#60a5fa"/><circle cx="54" cy="40" r="3.5" fill="#4ade80"/><circle cx="40" cy="30" r="8" fill="rgba(244,114,182,0.2)"/><circle cx="40" cy="36" r="26" fill="none" stroke="rgba(251,191,36,0.2)" stroke-width="2"/><circle cx="14" cy="14" r="2" fill="#fbbf24" opacity="0.7"/><circle cx="66" cy="10" r="2" fill="#fde68a" opacity="0.8"/></svg>`,
+
+  love_power:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fff0f6"/><path d="M40,52 L14,28 Q10,16 20,10 Q32,4 38,18 L40,22 L42,18 Q48,4 60,10 Q70,16 66,28 Z" fill="#fda4af" opacity="0.35"/><path d="M40,48 L16,26 Q13,15 22,10 Q33,5 39,19 L40,23 L41,19 Q47,5 58,10 Q67,15 64,26 Z" fill="#fb7185" opacity="0.55"/><path d="M26 16 Q30 12 36 14" stroke="rgba(255,255,255,0.8)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="40" cy="32" r="6" fill="rgba(244,114,182,0.3)"/><circle cx="14" cy="32" r="3" fill="#fda4af" opacity="0.7"/><circle cx="66" cy="32" r="3" fill="#fda4af" opacity="0.7"/><circle cx="40" cy="6" r="3" fill="#fb7185" opacity="0.5"/><circle cx="40" cy="58" r="3" fill="#fda4af" opacity="0.5"/></svg>`,
+
+  wish_star:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ws2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(253,224,71,0.5)"/><stop offset="100%" stop-color="#fde047"/></linearGradient></defs><rect width="80" height="62" fill="#1e1b4b"/><path d="M10 8 Q32 28 60 52" stroke="url(#ws2)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M14 6 Q34 26 60 50" stroke="rgba(253,224,71,0.3)" stroke-width="6" fill="none" stroke-linecap="round"/><polygon points="60,38 62.5,46 70,46 64.2,51 66.5,59 60,54 53.5,59 55.8,51 50,46 57.5,46" fill="#fde047"/><circle cx="16" cy="46" r="2" fill="#fde68a" opacity="0.5"/><circle cx="30" cy="54" r="1.5" fill="white" opacity="0.4"/><circle cx="14" cy="24" r="1.5" fill="white" opacity="0.5"/><circle cx="42" cy="8" r="1.2" fill="white" opacity="0.6"/><circle cx="62" cy="12" r="1" fill="rgba(253,224,71,0.6)"/></svg>`,
+
+  copy_magic:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fdf4ff"/><g transform="rotate(-5,26,36)"><rect x="10" y="16" width="32" height="40" rx="4" fill="white" stroke="#c084fc" stroke-width="1.5"/><rect x="12" y="18" width="28" height="36" rx="3" fill="#fdf4ff"/><circle cx="26" cy="34" r="7" fill="#e9d5ff" stroke="#c084fc" stroke-width="1"/><circle cx="26" cy="34" r="4" fill="#c084fc"/></g><g transform="rotate(5,54,36)"><rect x="38" y="16" width="32" height="40" rx="4" fill="white" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="3,2"/><rect x="40" y="18" width="28" height="36" rx="3" fill="#fff0f6"/><circle cx="54" cy="34" r="7" fill="#fce7f3" stroke="#f472b6" stroke-width="1" stroke-dasharray="2,1"/><circle cx="54" cy="34" r="4" fill="#f472b6" opacity="0.7"/></g><path d="M36 30 Q40 24 44 30" stroke="#a855f7" stroke-width="2" fill="none"/><polygon points="44,30 40,26 46,26" fill="#a855f7"/><circle cx="40" cy="14" r="2.5" fill="#fbbf24" opacity="0.7"/></svg>`,
+  full_bloom:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="62" fill="#fff0f6"/><g transform="translate(40,26) scale(1.2)"><ellipse cx="0" cy="-9" rx="8" ry="5.5" fill="#f472b6" opacity="0.85" transform="rotate(0)"/><ellipse cx="0" cy="-9" rx="8" ry="5.5" fill="#fb7185" opacity="0.85" transform="rotate(60)"/><ellipse cx="0" cy="-9" rx="8" ry="5.5" fill="#f472b6" opacity="0.85" transform="rotate(120)"/><ellipse cx="0" cy="-9" rx="8" ry="5.5" fill="#fda4af" opacity="0.85" transform="rotate(180)"/><ellipse cx="0" cy="-9" rx="8" ry="5.5" fill="#fb7185" opacity="0.85" transform="rotate(240)"/><ellipse cx="0" cy="-9" rx="8" ry="5.5" fill="#f472b6" opacity="0.85" transform="rotate(300)"/><circle cx="0" cy="0" r="6" fill="#be185d"/><circle cx="0" cy="0" r="3.5" fill="#f472b6"/></g><g transform="translate(16,44) scale(0.75)"><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fda4af" opacity="0.75" transform="rotate(0)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fecdd3" opacity="0.75" transform="rotate(60)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fda4af" opacity="0.75" transform="rotate(120)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fecdd3" opacity="0.75" transform="rotate(180)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fda4af" opacity="0.75" transform="rotate(240)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fecdd3" opacity="0.75" transform="rotate(300)"/><circle cx="0" cy="0" r="5" fill="#f472b6" opacity="0.8"/></g><g transform="translate(64,44) scale(0.75)"><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fb7185" opacity="0.75" transform="rotate(30)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fda4af" opacity="0.75" transform="rotate(90)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fb7185" opacity="0.75" transform="rotate(150)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fda4af" opacity="0.75" transform="rotate(210)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fb7185" opacity="0.75" transform="rotate(270)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fda4af" opacity="0.75" transform="rotate(330)"/><circle cx="0" cy="0" r="5" fill="#f43f5e" opacity="0.8"/></g></svg>`,
+};
+
+// カードHTML生成ヘルパー
+function mkCardHTML(c, cost, canPlay) {
+  const svgArt = CARD_SVG[c.id];
+  const artSection = svgArt
+    ? `<div class="card-art-svg">${svgArt}</div>`
+    : `<div class="card-art">${c.art}</div>`;
+  return `<div class="card-cost">${cost}</div>
+    <div class="card-type-tag type-${c.type}">${c.type==='attack'?'こうげき':c.type==='skill'?'まほう':'ちから'}</div>
+    ${artSection}
+    <div class="card-divider"></div>
+    <div class="card-name">${c.name}</div>
+    <div class="card-desc">${c.desc}</div>`;
+}
+
+// ════════════════════════════════════════════════════
+//  GAME STATE
+// ════════════════════════════════════════════════════
+let G={};
+function defaultPlayer(){
+  return {
+    hp:80,maxHp:80,shield:0,gold:99,
+    strength:0,dexterity:0,
+    deck:['hana_kick','hana_kick','hana_kick','tate_heart','tate_heart','tate_heart','flower_wave','magic_boost','ribbon_slash','mirror_guard'],
+    drawPile:[],hand:[],discardPile:[],exhaustPile:[],
+    floor:0,kills:0,
+    equip:{dress:'dress_pink',wand:'wand_rose'},
+    ownedEquip:['dress_pink','wand_rose'],
+    baseHp:80,baseStrength:0,baseDef:0,
+  };
+}
+function startGame(keepCycle){
+  const prevCycle = keepCycle ? (G?.cycle||1) : 1;
+  // 周回引き継ぎ用に現在の装備・所持品を保存
+  const prevEquip    = keepCycle ? (G?.player?.equip    || {}) : {dress:'dress_pink',wand:'wand_rose'};
+  const prevOwned    = keepCycle ? (G?.player?.ownedEquip|| []) : ['dress_pink','wand_rose'];
+  const prevGold     = keepCycle ? Math.floor((G?.player?.gold||0) * 0.5) : 99; // 周回時はスターを半分引き継ぐ
+  const prevMaxMana  = keepCycle ? (G?.maxMana||3) : 3;
+
+  const newPlayer = defaultPlayer();
+  // 周回時は装備・所持品・まりょくを引き継ぐ
+  newPlayer.equip      = prevEquip;
+  newPlayer.ownedEquip = prevOwned;
+  newPlayer.gold       = prevGold;
+
+  G={
+    player: newPlayer,
+    enemies:[],
+    mana: prevMaxMana, maxMana: prevMaxMana,
+    turn:0,
+    powers:[],tempBuffs:[],
+    corruptionActive:false,
+    noDrawThisTurn:false,
+    mapRows:[],
+    currentMapRow:0,
+    currentNode:null,
+    _nodeUsed:false,
+    _newEquip:false,
+    _shopManaBonus: keepCycle ? (G?._shopManaBonus||0) : 0,
+    _shopBought:false,
+    cycle: prevCycle,
+  };
+  // 周回解放カードをCARDSに追加
+  Object.values(NG_CARDS).forEach(c=>{
+    if(c.ng <= G.cycle) CARDS[c.id] = c;
+  });
+  // 周回解放装備をEQUIP_DBに追加
+  Object.entries(NG_EQUIPS).forEach(([cat,items])=>{
+    items.forEach(item=>{
+      if(item.ng <= G.cycle && !EQUIP_DB[cat].find(e=>e.id===item.id)){
+        EQUIP_DB[cat].push(item);
+      }
+    });
+  });
+  // 装備効果を適用（ここで必ず呼ぶ）
+  applyEquipStats();
+  buildMap();
+  showScreen('mapScreen');
+  setTimeout(updateHud, 50);
+  // オートプレイUIを表示
+  const ac=document.querySelector('.auto-controls');
+  if(ac) ac.style.display='';
+}
+
+// ════════════════════════════════════════════════════
+//  MAP
+// ════════════════════════════════════════════════════
+function buildMap(){
+  const f=G.player.floor;
+  const isBoss=(f+1)%5===0;
+  G.mapRows=isBoss?[
+    [{type:'rest'},{type:'elite'},{type:'monster'}],
+    [{type:'boss'}],
+  ]:[
+    [{type:'monster'},{type:'monster'},{type:'event'}],
+    [{type:'monster'},{type:'rest'},{type:'shop'}],
+    [{type:'monster'},{type:'elite'},{type:'rest'}],
+  ];
+  G.currentMapRow=0;
+  renderMap();
+}
+
+function renderMap(){
+  const grid=document.getElementById('mapGrid');
+  grid.innerHTML='';
+  const f=G.player.floor;
+  const zones=['はじまりのもり🌸','まほうのみずうみ💧','やみのしろ🌑','おうじょのとう👑'];
+  const zone=zones[Math.min(Math.floor(f/4),3)];
+  const cycleLabel = G.cycle>1 ? ` 【${getCycleScale(G.cycle).label}】` : '';
+  document.getElementById('floorLabel').textContent=`ステージ${f+1}  ·  ${zone}${cycleLabel}`;
+
+  const NODE_INFO={
+    monster:{art:'⚔️',name:'てきとのたたかい',sub:'モンスターがあらわれた！',desc:'てきをたおしてカードとスターをもらおう！',tags:['⚔ たたかい','🃏 カードほうしゅう','🌟 スター'],tagClasses:['tag-red','tag-lav','tag-sun']},
+    elite:{art:'👹',name:'つよいてき！',sub:'エリートモンスター',desc:'ふつうより強い！でもたおせれば豪華なほうしゅうが！',tags:['⚠ つよい！','🃏 豪華ほうしゅう','💪 レアカード'],tagClasses:['tag-red','tag-lav','tag-sun']},
+    boss:{art:'👑',name:'ボスとのたたかい！',sub:'このステージの大ボス',desc:'最強のてき！ぜんりょくでたたかおう！',tags:['💥 最強てき','🏆 スーパーほうしゅう','🔓 つぎのステージ'],tagClasses:['tag-red','tag-sun','tag-mint']},
+    rest:{art:'🌸',name:'やすみばしょ',sub:'のんびりやすめる',desc:'HPかいふく・カードをきょうか・カードをはずす！',tags:['💖 HPかいふく','⬆ カードきょうか','🗑 カードはずす'],tagClasses:['tag-pink','tag-lav','tag-sky']},
+    shop:{art:'🏪',name:'まほうのおみせ',sub:'なんでもうっている',desc:'スターをつかってべんりなアイテムをかえる！',tags:['🌟 スターつかう','🧪 かいふくやく','💪 えいきゅう強化'],tagClasses:['tag-sun','tag-mint','tag-lav']},
+    event:{art:'✨',name:'ふしぎなできごと',sub:'なにかおきそう…',desc:'えらびかたでいいことも、わるいことも！なにがおきるかな？',tags:['🎲 ランダム','💰 チャンスあり','⚠ リスクあり'],tagClasses:['tag-sky','tag-sun','tag-red']},
+  };
+
+  G.mapRows.forEach((row,ri)=>{
+    const lbl=document.createElement('div');
+    lbl.className='map-row-label'+(ri===G.currentMapRow?' current':'');
+    lbl.textContent=ri<G.currentMapRow?'✓ とおりすぎた':ri===G.currentMapRow?'👇 えらんでね！':'🔒 まだいけない';
+    grid.appendChild(lbl);
+    const rowDiv=document.createElement('div');
+    rowDiv.className='map-row';
+    row.forEach((node,ni)=>{
+      const info=NODE_INFO[node.type]||NODE_INFO.monster;
+      const available=ri===G.currentMapRow && !G._nodeUsed;
+      const done=ri<G.currentMapRow;
+      const div=document.createElement('div');
+      div.className=`map-node node-${node.type} ${available?'available':''} ${done?'done':!available?'locked':''}`;
+      div.innerHTML=`
+        ${available?'<div class="node-badge">えらべる！</div>':done?'<div class="node-done-mark">✓</div>':''}
+        <div class="node-header">
+          <div class="node-art">${info.art}</div>
+          <div class="node-title-block">
+            <div class="node-type-name">${info.name}</div>
+            <div class="node-sub">${info.sub}</div>
+          </div>
+        </div>
+        <div class="node-divider"></div>
+        <div class="node-desc">${info.desc}</div>
+        <div class="node-tags">${info.tags.map((t,i)=>`<span class="node-tag ${info.tagClasses[i]}">${t}</span>`).join('')}</div>`;
+      if(available){
+        div.onclick=()=>enterNode(node,ri,ni);
+        div.addEventListener('pointerdown',ev=>{ev.preventDefault();enterNode(node,ri,ni);},{passive:false});
+      }
+      rowDiv.appendChild(div);
+    });
+    grid.appendChild(rowDiv);
+  });
+  updateHud();
+}
+
+function enterNode(node){
+  G.currentNode=node;G.player.floor++;
+  // 選択済みフラグを立てる（同じ行を2回選べないようにする）
+  G._nodeUsed=true;
+  if(node.type==='monster')startBattle(false);
+  else if(node.type==='elite')startBattle(true);
+  else if(node.type==='boss')startBattle(false,true);
+  else if(node.type==='rest')showRestScreen();
+  else if(node.type==='shop')showShopScreen();
+  else if(node.type==='event')showEventScreen();
+}
+
+// ════════════════════════════════════════════════════
+//  BATTLE ENGINE
+// ════════════════════════════════════════════════════
+function startBattle(isElite=false,isBoss=false){
+  const f=G.player.floor;
+  let pool;
+  const cycle = G.cycle||1;
+  if(isBoss){
+    // NG_BOSSESをENEMIESにマージ
+    Object.assign(ENEMIES, NG_BOSSES);
+    // ボス4種をフロア帯ごとに配置、周回でローテーション
+    const bossList = ['moon_witch','dark_knight','evil_queen','star_princess'];
+    // フロア5以下・10以下・15以上の3帯、周ごとにずらす
+    const offset = (cycle - 1) % bossList.length;
+    const b0 = bossList[(0 + offset) % bossList.length];
+    const b1 = bossList[(1 + offset) % bossList.length];
+    const b2 = bossList[(2 + offset) % bossList.length];
+    // cycle5以降は強化ボス
+    if(cycle >= 5){
+      pool = f<=5?['candy_witch']:f<=10?['ice_queen']:f<=15?['shadow_mage']:['dragon_princess'];
+    } else {
+      pool = f<=5?[b0]:f<=10?[b1]:[b2];
+    }
+  }
+  else if(isElite){const eTiers=[['shadow_queen','crystal_golem'],['ice_dragon','thunder_tiger'],['shadow_queen','ice_dragon','crystal_golem','thunder_tiger']];pool=eTiers[Math.min(Math.floor(f/5),2)];}
+  else{
+    const tiers=[
+      // フロア1-2：序盤（かわいい敵）
+      ['slimechan','ghost_ko','ribbon_fairy','evil_flower','moon_rabbit'],
+      // フロア3-5：中盤前半
+      ['ghost_ko','bat_hime','dark_cat','candy_ghost','ribbon_fairy','moon_rabbit'],
+      // フロア6-8：中盤後半
+      ['pumpkin_kun','witch_neko','star_slime','mushroom_elf','ice_fairy','dark_cat'],
+      // フロア9-11：終盤
+      ['fire_fox','dark_butterfly','witch_neko','mushroom_elf','ice_fairy','pumpkin_kun'],
+      // フロア12以降：最難関
+      ['fire_fox','dark_butterfly','star_slime','mushroom_elf','ice_fairy'],
+    ];
+    pool=tiers[Math.min(Math.floor(f/3),4)];
+  }
+  const id=pool[Math.floor(Math.random()*pool.length)];
+  const def=ENEMIES[id];
+  const scale=1+f*.06;
+  G.enemies=[{...JSON.parse(JSON.stringify(def)),hp:Math.floor(def.hp*scale),maxHp:Math.floor(def.hp*scale),actionIdx:0,shield:0,strength:0,statuses:{}}];
+  G.enemies.forEach(e=>calcNextAction(e));
+  G.mana=G.maxMana;G.powers=[];G.tempBuffs=[];G.corruptionActive=false;G.noDrawThisTurn=false;G.player.shield=0;
+  // バトル開始前に装備効果を再確認
+  applyEquipStats();
+  G.player.drawPile=[...G.player.deck].sort(()=>Math.random()-.5);
+  G.player.hand=[];G.player.discardPile=[];G.player.exhaustPile=[];
+  drawCards(5);showScreen('battleScreen');renderBattle();
+}
+
+function calcNextAction(e){
+  const a=e.actions[e.actionIdx%e.actions.length];
+  e.nextAction=a.act;e.nextActionData=a;
+  e.intentLabel=a.label||(a.act==='attack'?`⚔ ${Math.floor((a.dmg||0)*(1+(e.strength||0)/10))} ダメージ`:a.act==='defend'?`🛡 ${a.shield}まもり`:'💪 強化');
+}
+
+function renderBattle(){
+  const ez=document.getElementById('enemyZone');ez.innerHTML='';
+  G.enemies.forEach((e,i)=>{
+    const pct=Math.max(0,e.hp/e.maxHp*100);
+    const statusHtml=Object.entries(e.statuses||{}).map(([k,v])=>{
+      const ico={burn:'🔥',weak:'💜',poison:'☠️'};
+      return `<div class="status-icon">${ico[k]||'◆'}${v}</div>`;
+    }).join('');
+    ez.innerHTML+=`<div class="enemy-card" id="enemy-${i}">
+      <div class="enemy-sprite" id="eSprite-${i}">${e.art}</div>
+      <div class="enemy-info">
+        <div class="enemy-name">${e.name}${e.elite?' <span style="color:#9333ea;font-size:9px">★エリート</span>':''}${e.boss?' <span style="color:#e11d48;font-size:9px">⚡ボス</span>':''}</div>
+        <div class="enemy-intent" id="eIntent-${i}">${e.intentLabel||''}</div>
+        <div class="hp-bar-wrap"><div class="hp-bar" id="eHpBar-${i}" style="width:${pct}%"></div></div>
+        <div class="hp-text" id="eHpText-${i}">${e.hp} / ${e.maxHp}</div>
+        <div class="status-icons">${statusHtml}</div>
+        ${e.shield>0?`<div style="font-size:11px;color:#0284c7;margin-top:3px;font-weight:700">🛡 ${e.shield}</div>`:''}
+      </div>
+    </div>`;
+  });
+  renderHand();updatePlayerDisplay();updatePileCount();
+}
+
+function renderHand(){
+  const hz=document.getElementById('handZone');hz.innerHTML='';
+  G.player.hand.forEach((cardId,i)=>{
+    const c=CARDS[cardId];if(!c)return;
+    let cost=c.cost;
+    if(G.corruptionActive&&c.type==='skill')cost=0;
+    const canPlay=G.mana>=(cost==='X'?0:cost);
+    const el=document.createElement('div');
+    const total=G.player.hand.length;
+    const angle=(i-(total-1)/2)*4;
+    el.style.transform=`rotate(${angle}deg) translateY(${Math.abs(i-(total-1)/2)*3}px)`;
+    el.className=`card ${c.rarity} ${canPlay?'playable':'unplayable'}`;
+    el.innerHTML=mkCardHTML(c,cost,canPlay);
+    el.addEventListener('pointerdown', e=>{e.preventDefault();playCard(i);}, {passive:false});
+    el.addEventListener('mouseenter',e=>showTooltip(e,c));
+    el.addEventListener('mouseleave',hideTooltip);
+    hz.appendChild(el);
+  });
+  updateManaOrbs();
+}
+
+function updateManaOrbs(){
+  const o=document.getElementById('manaOrbs');o.innerHTML='';
+  for(let i=0;i<G.maxMana;i++){const d=document.createElement('div');d.className='mana-orb'+(i>=G.mana?' empty':'');o.appendChild(d);}
+}
+
+function updatePlayerDisplay(){
+  const p=G.player;
+  const pct=Math.max(0,p.hp/p.maxHp*100);
+  document.getElementById('playerHpBar').style.width=pct+'%';
+  document.getElementById('playerHpText').textContent=`${p.hp} / ${p.maxHp}`;
+  const ps=document.getElementById('playerStatuses');let html='';
+  if(p.shield>0)html+=`<div class="status-icon"><span style="color:#0284c7">🛡</span>${p.shield}</div>`;
+  if(p.strength>0)html+=`<div class="status-icon"><span style="color:var(--pink2)">💪</span>${p.strength}</div>`;
+  G.powers.forEach(pw=>html+=`<div class="status-icon">${pw.ico}</div>`);
+  ps.innerHTML=html;
+}
+
+function updatePileCount(){
+  document.getElementById('deckCount').textContent=G.player.drawPile.length;
+  document.getElementById('discardCount').textContent=G.player.discardPile.length;
+  document.getElementById('exhaustCount').textContent=G.player.exhaustPile.length;
+  document.getElementById('hudDeckCount').textContent=G.player.deck.length;
+}
+
+function playCard(idx){
+  const cardId=G.player.hand[idx];const c=CARDS[cardId];if(!c)return;
+  let cost=c.cost==='X'?G.mana:c.cost;
+  if(G.corruptionActive&&c.type==='skill')cost=0;
+  if(G.mana<cost){floatText('まりょくたりない！','#aaa',400,300);return;}
+  const manaBeforeCost=G.mana;
+  G.mana-=cost;G.player.hand.splice(idx,1);
+  const target=G.enemies[0];
+  if(c.effect)c.effect(G.player,target,manaBeforeCost);
+  else{
+    if(c.type==='attack')dealDmg(G.player,target,parseInt(c.desc.match(/\d+/)?.[0])||0);
+    else if(c.type==='skill'){const m=c.desc.match(/<b>(\d+)<\/b>まもり/);if(m)gainShield(G.player,parseInt(m[1]));}
+  }
+  if(c.exhaust)G.player.exhaustPile.push(cardId);else G.player.discardPile.push(cardId);
+  if(G.enemies.every(e=>e.hp<=0)){setTimeout(()=>endBattle(true),400);return;}
+  renderHand();updatePlayerDisplay();updatePileCount();
+}
+
+// ── Combat ──
+function dealDmg(attacker,target,amount){
+  const str=attacker.strength||0;
+  const weak=(target.statuses?.weak||0)>0?.75:1;
+  const actual=Math.max(0,Math.floor((amount+str)*weak));
+  if(target.evade&&Math.random()<target.evade){floatText('かわした！','#aaa',getEX(target),200);return;}
+  if(target.shield>0){
+    const bl=Math.min(target.shield,actual);target.shield-=bl;
+    const rem=actual-bl;if(rem>0)target.hp=Math.max(0,target.hp-rem);
+    floatText('-'+actual,'#aaa',getEX(target),200);
+  }else{target.hp=Math.max(0,target.hp-actual);floatText('-'+actual,'#ec4899',getEX(target),200);}
+  const idx=G.enemies.indexOf(target);
+  const spr=document.getElementById(`eSprite-${idx}`);
+  if(spr){spr.classList.add('shake');setTimeout(()=>spr.classList.remove('shake'),300);}
+  if(idx>=0){
+    const pct=Math.max(0,target.hp/target.maxHp*100);
+    const bar=document.getElementById(`eHpBar-${idx}`);
+    const txt=document.getElementById(`eHpText-${idx}`);
+    if(bar)bar.style.width=pct+'%';if(txt)txt.textContent=`${Math.max(0,target.hp)} / ${target.maxHp}`;
+  }
+}
+
+function gainShield(entity,amount){
+  entity.shield=(entity.shield||0)+amount;
+  floatText('+'+amount+' 🛡','#7dd3fc',400,350);
+  updatePlayerDisplay();
+  const lp=G.powers.find(p=>p.id==='love_power');
+  if(lp&&entity===G.player&&G.enemies[0])dealDmg(G.player,G.enemies[0],3);
+}
+
+function takeDmg(player,amount){
+  // まもり（shield）でまず軽減、次にdef（装備ボーナス）で一部軽減
+  const defReduction = Math.floor((player.def||0) * 0.5); // defの50%をダメージ軽減
+  const afterDef = Math.max(0, amount - defReduction);
+  const actual=Math.max(0,afterDef-(player.shield||0));
+  player.shield=Math.max(0,(player.shield||0)-(afterDef-actual));
+  player.hp=Math.max(0,player.hp-actual);
+  floatText('-'+actual,'#e11d48',300,350);
+  updatePlayerDisplay();
+  const fl=document.createElement('div');fl.className='screen-flash';fl.style.background='rgba(236,72,153,0.25)';
+  document.body.appendChild(fl);setTimeout(()=>fl.remove(),300);
+  if(player.hp<=0)setTimeout(()=>gameOver(),500);
+}
+
+function heal(entity,amount){
+  entity.hp=Math.min(entity.maxHp,entity.hp+amount);
+  floatText('+'+amount+' 💖','#10b981',300,300);updatePlayerDisplay();
+}
+
+function applyStatus(target,status,stacks){
+  if(!target.statuses)target.statuses={};
+  target.statuses[status]=(target.statuses[status]||0)+stacks;
+  renderBattle();
+}
+
+function drawCards(n){
+  if(G.noDrawThisTurn)return;
+  for(let i=0;i<n;i++){
+    if(G.player.drawPile.length===0){
+      if(G.player.discardPile.length===0)break;
+      G.player.drawPile=[...G.player.discardPile].sort(()=>Math.random()-.5);G.player.discardPile=[];
+    }
+    if(G.player.drawPile.length>0)G.player.hand.push(G.player.drawPile.pop());
+  }
+  renderHand();updatePileCount();
+}
+
+function getEX(enemy){return window.innerWidth/2+(G.enemies.indexOf(enemy)-(G.enemies.length-1)/2)*200;}
+
+function floatText(text,color,x,y){
+  const el=document.createElement('div');el.className='dmg-float';el.style.color=color;
+  el.style.left=(x||innerWidth/2)+'px';el.style.top=(y||innerHeight/2)+'px';el.style.transform='translateX(-50%)';
+  el.textContent=text;document.body.appendChild(el);setTimeout(()=>el.remove(),1200);
+}
+function showMsg(msg){floatText(msg,'var(--pink2)',innerWidth/2,innerHeight*.3);}
+
+// ── Turn ──
+function endTurn(){
+  document.getElementById('endTurnBtn').disabled=true;
+  G.player.discardPile.push(...G.player.hand);G.player.hand=[];
+  G.tempBuffs.forEach(b=>{G.player[b.stat]-=b.val;});G.tempBuffs=[];G.noDrawThisTurn=false;
+  setTimeout(()=>{
+    G.enemies.forEach(e=>executeEnemyAction(e));
+    setTimeout(()=>{if(G.enemies.every(e=>e.hp<=0)){endBattle(true);return;}startPlayerTurn();},500);
+  },300);
+}
+
+function startPlayerTurn(){
+  G.turn++;G.mana=G.maxMana;G.player.shield=0;
+  G.powers.forEach(pw=>{
+    if(pw.id==='princess_aura'){G.player.strength+=2;showMsg('プリンセスオーラ: ちから+2');}
+    if(pw.id==='goddess_aura'){G.player.strength+=3;gainShield(G.player,5);}
+    if(pw.id==='fairy_ring')G.enemies.forEach(e=>dealDmg(G.player,e,2));
+  });
+  G.enemies.forEach(e=>{
+    if(e.statuses?.burn>0){dealDmg(G.player,e,e.statuses.burn*2);e.statuses.burn=Math.max(0,e.statuses.burn-1);}
+    if(e.statuses?.weak>0)e.statuses.weak--;
+    calcNextAction(e);
+  });
+  drawCards(5);document.getElementById('endTurnBtn').disabled=false;renderBattle();
+}
+
+function executeEnemyAction(e){
+  if(e.hp<=0)return;const a=e.nextActionData;e.actionIdx++;
+  if(a.act==='attack'){const dmg=Math.floor((a.dmg+(e.strength||0)));takeDmg(G.player,dmg);floatText(e.name+'が'+dmg+'ダメージ！','#f87171',getEX(e)-60,160);}
+  else if(a.act==='defend'){e.shield=(e.shield||0)+(a.shield||8);}
+  else if(a.act==='buff'&&a.fn)a.fn(e);
+  calcNextAction(e);renderBattle();
+}
+
+// ── Battle end ──
+function endBattle(won){
+  if(!won){gameOver();return;}
+  G.player.kills+=G.enemies.length;
+  G._nodeUsed=false;
+  const goldReward=15+Math.floor(G.player.floor*4)+(G.enemies[0]?.elite?20:0)+(G.enemies[0]?.boss?50:0);
+  G.player.gold+=goldReward;
+  document.getElementById('rewardGold').textContent=goldReward;
+  const pool=Object.keys(CARDS).filter(id=>id!=='hana_kick'&&id!=='tate_heart'&&(!CARDS[id].ng||CARDS[id].ng<=(G.cycle||1)));
+  const offered=[];
+  while(offered.length<3){const id=pool[Math.floor(Math.random()*pool.length)];if(!offered.includes(id))offered.push(id);}
+  const rc=document.getElementById('rewardCards');rc.innerHTML='';
+  offered.forEach(id=>{
+    const c=CARDS[id];const wrap=document.createElement('div');wrap.className='reward-card-wrap';
+    wrap.innerHTML=`<div class="card ${c.rarity}">${mkCardHTML(c,c.cost,true)}</div>`;
+    wrap.onclick=()=>{G.player.deck.push(id);updateHud();skipReward();};
+    rc.appendChild(wrap);
+  });
+  // 装備ドロップチェック（通常30%、エリート50%、ボス100%）
+  const isBossWin = G.enemies[0]?.boss;
+  const dropRate = isBossWin ? 1.0 : G.enemies[0]?.elite ? 0.65 : 0.45;
+  if (Math.random() < dropRate) {
+    const droppedEquip = giveRandomEquip();
+    if (droppedEquip) {
+      // ボス撃破の場合、装備モーダルを閉じたらVictoryへ
+      showEquipNotify(droppedEquip, isBossWin ? ()=>showVictory() : null);
+      if (isBossWin) return; // モーダル閉じ後にshowVictoryが呼ばれる
+    }
+  }
+  // ボス撃破は必ずVictory（装備ドロップなし・全取得済みの場合もここで処理）
+  if(isBossWin){showVictory();return;}
+  showScreen('rewardScreen');
+}
+
+function skipReward(){
+  G._nodeUsed=false;
+  G.currentMapRow++;
+  if(G.currentMapRow>=G.mapRows.length){buildMap();G.currentMapRow=0;}
+  showScreen('mapScreen');renderMap();updateHud();
+}
+
+// ── Rest ──
+function showRestScreen(){
+  document.getElementById('restChoices').innerHTML=`
+    <div class="rest-choice" onclick="doRest('heal')">
+      <div class="rest-choice-ico">💖</div>
+      <div class="rest-choice-name">やすむ</div>
+      <div class="rest-choice-desc">HPを30%かいふくする（${Math.floor(G.player.maxHp*.3)}HP）</div>
+    </div>
+    <div class="rest-choice" onclick="doRest('upgrade')">
+      <div class="rest-choice-ico">⬆️</div>
+      <div class="rest-choice-name">カードをきょうか</div>
+      <div class="rest-choice-desc">ランダムなカードのダメージ・シールドを+3する</div>
+    </div>
+    <div class="rest-choice" onclick="doRest('remove')">
+      <div class="rest-choice-ico">🗑️</div>
+      <div class="rest-choice-name">カードをはずす</div>
+      <div class="rest-choice-desc">よわいカードをデッキからはずす</div>
+    </div>`;
+  showScreen('restScreen');
+}
+function doRest(choice){
+  const p=G.player;
+  if(choice==='heal'){heal(p,Math.floor(p.maxHp*.3));showMsg('💖 HPかいふく！');}
+  else if(choice==='upgrade'){
+    // コスト変更ではなくダメージ・シールド値を直接アップ
+    const upgradable = p.deck.filter(id => CARDS[id] && (CARDS[id].type==='attack' || CARDS[id].type==='skill'));
+    if(upgradable.length > 0){
+      const id = upgradable[Math.floor(Math.random()*upgradable.length)];
+      const c = CARDS[id];
+      // 強化済みマーク（同じカードが複数回強化されても追跡できるようにdesc書き換え）
+      const boost = 3;
+      // descの数値を+3する（<b>N</b> パターンを探して書き換え）
+      const before = c.desc;
+      c.desc = c.desc.replace(/<b>(\d+)<\/b>/g, (m, n) => `<b>${parseInt(n)+boost}</b>`);
+      // 名前に★を付ける（重複しないよう）
+      if(!c.name.includes('★')) c.name = c.name + '★';
+      if(c.desc !== before){
+        showMsg(`✨ ${c.name} をきょうか！ダメージ/シールド+${boost}！`);
+      } else {
+        // 数値がないカード（バフ系など）はちからを+1
+        p.strength += 1;
+        if(!c.name.includes('★')) c.name = c.name + '★';
+        showMsg(`✨ ${c.name} をきょうか！ちから+1！`);
+      }
+    }
+  }else{
+    const rem=p.deck.filter(id=>id!=='hana_kick'&&id!=='tate_heart');
+    if(rem.length>0){const id=rem[Math.floor(Math.random()*rem.length)];p.deck.splice(p.deck.indexOf(id),1);showMsg(`${CARDS[id]?.name}をはずした！`);}
+  }
+  G._nodeUsed=false;
+  G.currentMapRow++;
+  if(G.currentMapRow>=G.mapRows.length){buildMap();G.currentMapRow=0;}
+  showScreen('mapScreen');renderMap();updateHud();
+}
+
+// ── Shop ──
+function showShopScreen(){
+  G._shopBought=false;
+  document.getElementById('shopGold').textContent=G.player.gold;
+  const items=[
+    {art:'🧪',name:'かいふくやく',desc:'HPを20かいふくする',cost:50,fn:()=>{heal(G.player,20);showMsg('HP+20！')}},
+    {art:'💪',name:'ちからのくすり',desc:'えいきゅうにちから+1',cost:80,fn:()=>{G.player.strength++;showMsg('ちから+1！')}},
+    {art:'💖',name:'まもりのおまもり',desc:'さいだいHP+10',cost:70,fn:()=>{G.player.maxHp+=10;G.player.hp+=10;showMsg('さいだいHP+10！')}},
+    {art:'🌟',name:'スターのこな',desc:'スター+100',cost:40,fn:()=>{G.player.gold+=100;showMsg('🌟+100！')}},
+    {art:'🃏',name:'レアカード',desc:'レアカードを1まいもらう',cost:100,fn:()=>{const rares=Object.keys(CARDS).filter(id=>CARDS[id].rarity==='rare');G.player.deck.push(rares[Math.floor(Math.random()*rares.length)]);showMsg('レアカードゲット！')}},
+    {art:'💜',name:'まりょくのほうせき',desc:`まりょくさいだい+1（いま${G.maxMana}、さいだい6まで）${(3+(G._shopManaBonus||0))>=5?'【うりきれ】':''}`,cost:150,fn:()=>{const base=3+(G._shopManaBonus||0);if(base>=5){showMsg('これ以上はふやせないよ！');return;}G._shopManaBonus=(G._shopManaBonus||0)+1;applyEquipStats();showMsg('まりょくさいだい+1！');},disabled:(3+(G._shopManaBonus||0))>=5},
+  ];
+  const grid=document.getElementById('shopGrid');grid.innerHTML='';
+  items.forEach((item,i)=>{
+    const div=document.createElement('div');
+    div.className='shop-item'+(item.disabled?' sold':'');
+    div.id='shopItem'+i;
+    div.innerHTML=`<div class="shop-item-art">${item.art}</div><div class="shop-item-name">${item.name}</div><div class="shop-item-desc">${item.desc}</div><div class="shop-item-cost">🌟 ${item.cost}</div>`;
+    div.onclick=()=>{
+      if(item.disabled){showMsg('かえないよ！');return;}
+      if(G.player.gold<item.cost){showMsg('スターがたりない！');return;}
+      G.player.gold-=item.cost;item.fn();div.classList.add('sold');
+      G._shopBought=true;
+      document.getElementById('shopGold').textContent=G.player.gold;updateHud();
+    };
+    grid.appendChild(div);
+  });
+  showScreen('shopScreen');
+}
+function leaveShop(){
+  if(G._shopBought){
+    // 何か買った → マップ進む
+    G._nodeUsed=false;
+    G.currentMapRow++;
+    if(G.currentMapRow>=G.mapRows.length){buildMap();G.currentMapRow=0;}
+  } else {
+    // 何も買わなかった → マップ戻る（再選択可能）
+    G._nodeUsed=false;
+    G.player.floor--;
+  }
+  G._shopBought=false;
+  showScreen('mapScreen');renderMap();updateHud();
+}
+
+// ── Events ──
+function showEventScreen(){
+  const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  document.getElementById('eventTitle').textContent=ev.title;
+  document.getElementById('eventText').textContent=ev.text;
+  const ch=document.getElementById('eventChoices');ch.innerHTML='';
+  ev.choices.forEach(c=>{
+    const div=document.createElement('div');div.className='event-choice';
+    div.innerHTML=`<div class="event-choice-text">${c.text}</div><div class="event-choice-effect">${c.label}</div>`;
+    div.onclick=()=>{
+      // 選択後は即座にボタンを無効化して二重選択を防ぐ
+      ch.querySelectorAll('.event-choice').forEach(el=>el.style.pointerEvents='none');
+      c.effect(G);
+      leaveEvent();
+    };ch.appendChild(div);
+  });
+  showScreen('eventScreen');
+}
+
+// ノードをキャンセル（何もせずマップに戻る、行は進まない）
+function cancelNode(){
+  G._nodeUsed=false; // 再度選択できるようにする
+  G.player.floor--;  // floor++したのを戻す
+  showScreen('mapScreen');renderMap();updateHud();
+}
+function leaveEvent(){
+  G._nodeUsed=false;
+  G.currentMapRow++;
+  if(G.currentMapRow>=G.mapRows.length){buildMap();G.currentMapRow=0;}
+  showScreen('mapScreen');renderMap();updateHud();
+}
+
+// ── Over / Victory ──
+function gameOver(){
+  document.getElementById('goFloor').textContent=G.player.floor;
+  document.getElementById('goKills').textContent=G.player.kills;
+  document.getElementById('goDeckSize').textContent=G.player.deck.length;
+  showScreen('gameoverScreen');
+}
+function showVictory(){
+  const p=G.player;
+  const cycle=G.cycle||1;
+  document.getElementById('vFloor').textContent=p.floor;
+  document.getElementById('vKills').textContent=p.kills;
+  document.getElementById('vGold').textContent=p.gold;
+  document.getElementById('vCycle').textContent=cycle;
+
+  const titles={1:'🌟 だいせいこう！！',2:'⭐⭐ 2周クリア！！',3:'🌟🌟 3周クリア！！',4:'💫 4周クリア！！'};
+  document.getElementById('vTitle').textContent=titles[cycle]||`✨ ${cycle}周クリア！！`;
+  document.getElementById('vSub').textContent=cycle<=1?'まほうのおうじょをたおした！やったー！！':'さらに強い敵を倒した！すごい！！';
+
+  // 解放コンテンツ
+  const nextCycle=cycle+1;
+  const unlocks=[];
+  Object.values(NG_CARDS||{}).filter(c=>c.ng===nextCycle).forEach(c=>unlocks.push(`🃏 ${c.name}`));
+  Object.values(NG_EQUIPS||{}).flat().filter(i=>i.ng===nextCycle).forEach(i=>unlocks.push(`👗 ${i.name}`));
+  const nextBossMap={2:'やみのきし(強化)',3:'こおりのじょおう',4:'りゅうのプリンセス',5:'やみのまどうし'};
+  if(nextBossMap[nextCycle]) unlocks.push(`👑 新ボス：${nextBossMap[nextCycle]}`);
+  const ci=getCycleScale(nextCycle);
+  if(ci) unlocks.push(`⚔ 次の難易度：${ci.label}`);
+  const vUnlocks=document.getElementById('vUnlocks');
+  if(vUnlocks) vUnlocks.innerHTML=unlocks.length?
+    '<b style="color:var(--pink2)">✨ 次の周で解放：</b><br>'+unlocks.join('<br>'):'';
+
+  // 次の周ボタン設定
+  const nextBtn=document.getElementById('nextCycleBtn');
+  if(nextBtn){
+    nextBtn.textContent=`🔥 ${nextCycle}周目へ！（${getCycleScale(nextCycle).label}）`;
+    nextBtn.onclick=()=>{G.cycle=(G.cycle||1)+1;startGame(true);};
+  }
+
+  showScreen('victoryScreen');
+}
+
+// ── Deck ──
+function showDeck(){
+  const grid=document.getElementById('deckViewGrid');grid.innerHTML='';
+  [...G.player.deck].sort((a,b)=>{const o={power:0,skill:1,attack:2};return(o[CARDS[a]?.type]||2)-(o[CARDS[b]?.type]||2);}).forEach(id=>{
+    const c=CARDS[id];if(!c)return;
+    const el=document.createElement('div');el.className=`card ${c.rarity}`;el.style.cursor='default';
+    el.innerHTML=mkCardHTML(c,c.cost,true);
+    grid.appendChild(el);
+  });
+  document.getElementById('deckView').classList.add('open');
+}
+function closeDeck(){document.getElementById('deckView').classList.remove('open');}
+
+// ── HUD ──
+function updateHud(){
+  const p=G.player;
+  document.getElementById('hudHP').textContent=`${p.hp}/${p.maxHp}`;
+  document.getElementById('hudGold').textContent=p.gold;
+  document.getElementById('hudDeckCount').textContent=p.deck.length;
+  const bar=document.getElementById('mapHpBarFill');
+  if(bar)bar.style.width=Math.max(0,p.hp/p.maxHp*100)+'%';
+  // 装備ミニ表示（HUD）
+  const eq=p.equip||{};
+  const equipped=[eq.dress,eq.hat,eq.wand,eq.acc].filter(Boolean);
+  const hudEq=document.getElementById('hudEquip');
+  if(hudEq){
+    const icons=ALL_EQUIP_ICONS();
+    hudEq.textContent=equipped.map(id=>icons[id]||'').join(' ');
+  }
+  // マップキャラパネル更新
+  updateMapCharPanel();
+}
+
+function ALL_EQUIP_ICONS(){
+  return {
+    dress_pink:'🌸',dress_star:'⭐',dress_moon:'🌙',dress_crystal:'💎',
+    dress_sakura:'🌺',dress_ocean:'💙',dress_flame:'🔥',dress_cloud:'☁️',
+    hat_flower:'🌺',hat_witch:'🎩',hat_tiara:'👑',hat_starry:'✨',
+    hat_beret:'🪷',hat_ribbon:'🎀',hat_crown:'💛',hat_veil:'🤍',
+    wand_rose:'🌹',wand_moon:'🌙',wand_rainbow:'🌈',wand_cosmos:'🌀',
+    wand_sakura:'🌸',wand_thunder:'⚡',wand_ice:'❄️',wand_sun:'☀️',
+    acc_star:'💫',acc_heart:'💗',acc_fairy:'🧚',acc_legend:'🏆',
+    acc_pearl:'🤍',acc_crystal:'💎',acc_butterfly:'🦋',acc_moon:'🌛',
+  };
+}
+
+function updateMapCharPanel(){
+  const sp=document.getElementById('mapCharSprite');
+  const st=document.getElementById('mapCharStats');
+  const eq2=document.getElementById('mapCharEquip');
+  if(!sp||!G.player)return;
+  const p=G.player;
+  sp.innerHTML=getCharSVG(p.equip||{});
+  const stats=calcEquipStats(p.equip||{});
+  st.innerHTML=`
+    <div class="mcs-row"><span class="mcs-lbl">💖 HP</span><span class="mcs-val">${p.hp}/${p.maxHp}</span></div>
+    <div class="mcs-row"><span class="mcs-lbl">💜 まりょく</span><span class="mcs-val">${G.mana||G.maxMana}/${G.maxMana}</span></div>
+    <div class="mcs-row"><span class="mcs-lbl">⚔ ちから</span><span class="mcs-val">${p.strength||0}</span></div>
+    <div class="mcs-row"><span class="mcs-lbl">🌟 スター</span><span class="mcs-val">${p.gold}</span></div>
+    <div class="mcs-row"><span class="mcs-lbl">🏆 Lv相当</span><span class="mcs-val">${p.floor||0}</span></div>
+  `;
+  const icons=ALL_EQUIP_ICONS();
+  const eq=p.equip||{};
+  const cats=['dress','hat','wand','acc'];
+  eq2.innerHTML=cats.map(cat=>{
+    const id=eq[cat];
+    const ico=id?icons[id]:'＋';
+    return `<div class="mce-item" title="${cat}" onclick="showDressScreen()" style="${!id?'opacity:0.35':''}">
+      ${ico}
+    </div>`;
+  }).join('');
+}
+
+// ── Tooltip ──
+function showTooltip(e,card){
+  const t=document.getElementById('tooltip');
+  t.innerHTML=`<b style="color:var(--pink2)">${card.name}</b><br><span style="color:var(--text3);font-size:10px">${card.type==='attack'?'こうげき':card.type==='skill'?'まほう':'ちから'} · ${card.rarity==='common'?'ふつう':card.rarity==='uncommon'?'めずらしい':'レア'}</span><br><hr style="border:none;border-top:1.5px solid var(--rim);margin:5px 0"><span>${card.desc}</span>`;
+  t.classList.add('show');
+  positionTooltip(e);
+}
+function positionTooltip(e){
+  const t=document.getElementById('tooltip');
+  const tw=220, th=120;
+  // カードは画面下部に並んでいるので、ツールチップは画面上部に固定
+  const vy = innerHeight;
+  // カードが下半分にあるときは上に出す
+  let x = e.clientX - tw/2;
+  let y;
+  if(e.clientY > vy * 0.5){
+    // カードが下半分 → ツールチップを上に
+    y = e.clientY - th - 140;
+  } else {
+    y = e.clientY + 20;
+  }
+  // 画面端からはみ出さないよう補正
+  x = Math.max(8, Math.min(x, innerWidth - tw - 8));
+  y = Math.max(8, y);
+  t.style.left=x+'px';
+  t.style.top=y+'px';
+}
+function moveTooltip(e){ if(document.getElementById('tooltip').classList.contains('show')) positionTooltip(e); }
+function hideTooltip(){document.getElementById('tooltip').classList.remove('show');}
+document.addEventListener('mousemove',moveTooltip);
+
+
+// ════════════════════════════════════════════════════
+//  EQUIPMENT SYSTEM — 着せ替え・装備
+// ════════════════════════════════════════════════════
+
+// カテゴリー定義
+const EQUIP_CATS = [
+  {id:'dress', label:'👗 ドレス', icon:'👗'},
+  {id:'hat',   label:'🎩 ぼうし', icon:'🎩'},
+  {id:'wand',  label:'🪄 つえ',   icon:'🪄'},
+  {id:'acc',   label:'💎 アクセ', icon:'💎'},
+];
+
+// 装備データベース
+const EQUIP_DB = {
+  dress: [
+    {id:'dress_pink',   name:'さくらドレス',  rarity:'normal', art:'dress_pink',
+     stats:{hp:+10, def:+1}, desc:'HP+10 まもり+1',
+     special:''},
+    {id:'dress_star',   name:'スタードレス',  rarity:'rare',   art:'dress_star',
+     stats:{hp:+18, def:+2, strength:+1}, desc:'HP+18 まもり+2 ちから+1',
+     special:''},
+    {id:'dress_moon',   name:'ムーンドレス',  rarity:'rare',   art:'dress_moon',
+     stats:{hp:+15}, desc:'HP+15',
+     special:'毎ターン開始時まりょく+1'},
+    {id:'dress_crystal',name:'クリスタルドレス',rarity:'legend',art:'dress_crystal',
+     stats:{hp:+25, def:+3, strength:+2}, desc:'HP+25 まもり+3 ちから+2',
+     special:'れアカードのコスト-1'},
+  ],
+  hat: [
+    {id:'hat_flower',  name:'はなかんむり',   rarity:'normal', art:'hat_flower',
+     stats:{mp:1}, desc:'まりょく+1',
+     special:''},
+    {id:'hat_witch',   name:'まじょのぼうし', rarity:'rare',   art:'hat_witch',
+     stats:{mp:2, strength:+1}, desc:'まりょく+2 ちから+1',
+     special:'まほうカードのコスト-1'},
+    {id:'hat_tiara',   name:'ティアラ',       rarity:'rare',   art:'hat_tiara',
+     stats:{mp:2, hp:+8}, desc:'まりょく+2 HP+8',
+     special:''},
+    {id:'hat_starry',  name:'ほしぞらハット', rarity:'legend', art:'hat_starry',
+     stats:{mp:2, strength:+2}, desc:'まりょく+2 ちから+2',
+     special:'ターン開始時まりょく全回復'},
+  ],
+  wand: [
+    {id:'wand_rose',   name:'ローズワンド',   rarity:'normal', art:'wand_rose',
+     stats:{strength:+2}, desc:'ちから+2',
+     special:''},
+    {id:'wand_moon',   name:'ムーンスタッフ', rarity:'rare',   art:'wand_moon',
+     stats:{strength:+4}, desc:'ちから+4',
+     special:''},
+    {id:'wand_rainbow',name:'レインボーワンド',rarity:'rare',  art:'wand_rainbow',
+     stats:{strength:+3}, desc:'ちから+3',
+     special:'こうげきカードのコスト-1'},
+    {id:'wand_cosmos', name:'コスモスワンド', rarity:'legend', art:'wand_cosmos',
+     stats:{strength:+7}, desc:'ちから+7',
+     special:'Xコストカードのコスト0'},
+  ],
+  acc: [
+    {id:'acc_star',    name:'スターピアス',    rarity:'normal', art:'acc_star',
+     stats:{strength:+1}, desc:'ちから+1', special:''},
+    {id:'acc_heart',   name:'ハートネックレス',rarity:'rare',   art:'acc_heart',
+     stats:{hp:+12, strength:+2}, desc:'HP+12 ちから+2', special:'かいふく量+5'},
+    {id:'acc_fairy',   name:'ようせいのはね',  rarity:'rare',   art:'acc_fairy',
+     stats:{mp:1, def:+2}, desc:'まりょく+1 まもり+2', special:''},
+    {id:'acc_legend',  name:'でんせつのブローチ',rarity:'legend',art:'acc_legend',
+     stats:{hp:+10, mp:1, strength:+3}, desc:'HP+10 まりょく+1 ちから+3',
+     special:'スター+50 / バトル終了ごと'},
+    {id:'acc_pearl',   name:'しんじゅのイヤリング',rarity:'normal',art:'acc_pearl',
+     stats:{hp:+8}, desc:'HP+8', special:''},
+    {id:'acc_crystal', name:'クリスタルチョーカー',rarity:'rare', art:'acc_crystal',
+     stats:{strength:+3}, desc:'ちから+3', special:'こうげきカード強化時+2'},
+    {id:'acc_butterfly',name:'ちょうちょリング',rarity:'rare',  art:'acc_butterfly',
+     stats:{hp:+6, strength:+2}, desc:'HP+6 ちから+2', special:''},
+    {id:'acc_moon',    name:'みかづきペンダント',rarity:'legend',art:'acc_moon',
+     stats:{mp:1, strength:+4}, desc:'まりょく+1 ちから+4', special:'毎ターン開始シールド+3'},
+  ],
+  // 追加ドレス
+  dress_extra: [],
+};
+// 追加ドレス・ぼうし・つえ
+EQUIP_DB.dress.push(
+  {id:'dress_sakura',  name:'さくらひめドレス', rarity:'rare',   art:'dress_sakura',
+   stats:{hp:+20, strength:+2}, desc:'HP+20 ちから+2', special:'さくらカードのコスト-1'},
+  {id:'dress_ocean',   name:'うみドレス',        rarity:'rare',   art:'dress_ocean',
+   stats:{hp:+14}, desc:'HP+14', special:''},
+  {id:'dress_flame',   name:'ほのおドレス',       rarity:'legend', art:'dress_flame',
+   stats:{hp:+16, strength:+5}, desc:'HP+16 ちから+5', special:'毎ターン敵に炎3ダメージ'},
+  {id:'dress_cloud',   name:'くものドレス',       rarity:'normal', art:'dress_cloud',
+   stats:{hp:+8}, desc:'HP+8', special:''}
+);
+EQUIP_DB.hat.push(
+  {id:'hat_beret',   name:'まほうのベレー帽',  rarity:'normal', art:'hat_beret',
+   stats:{mp:1, strength:+1}, desc:'まりょく+1 ちから+1', special:''},
+  {id:'hat_ribbon',  name:'リボンカチューシャ',rarity:'rare',   art:'hat_ribbon',
+   stats:{mp:1, hp:+10}, desc:'まりょく+1 HP+10', special:'きょうかカードドロー+1'},
+  {id:'hat_crown',   name:'おうかんハット',    rarity:'rare',   art:'hat_crown',
+   stats:{mp:1, strength:+2}, desc:'まりょく+1 ちから+2', special:''},
+  {id:'hat_veil',    name:'はなよめのベール',  rarity:'legend', art:'hat_veil',
+   stats:{mp:2, hp:+12, strength:+2}, desc:'まりょく+2 HP+12 ちから+2', special:'ターン終了時まりょく+2回復'}
+);
+EQUIP_DB.wand.push(
+  {id:'wand_sakura',  name:'さくらワンド',    rarity:'normal', art:'wand_sakura',
+   stats:{strength:+2}, desc:'ちから+2', special:''},
+  {id:'wand_thunder', name:'かみなりスタッフ',rarity:'rare',   art:'wand_thunder',
+   stats:{strength:+5}, desc:'ちから+5', special:''},
+  {id:'wand_ice',     name:'こおりのロッド',  rarity:'rare',   art:'wand_ice',
+   stats:{strength:+3}, desc:'ちから+3', special:'敵を凍結させる'},
+  {id:'wand_sun',     name:'たいようのロッド',rarity:'legend', art:'wand_sun',
+   stats:{strength:+6}, desc:'ちから+6', special:'全カードのダメージ+2'}
+);
+delete EQUIP_DB.dress_extra;
+
+// 装備SVGアート
+const EQUIP_SVG = {
+  dress_pink:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dp" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fbcfe8"/></linearGradient></defs><rect width="60" height="70" fill="url(#dp)" rx="8"/><path d="M30 8 Q22 12 18 20 L10 60 L50 60 L42 20 Q38 12 30 8Z" fill="#f472b6" opacity="0.8"/><path d="M30 8 Q22 12 18 20 L10 60 L50 60 L42 20 Q38 12 30 8Z" fill="none" stroke="#ec4899" stroke-width="1.5"/><path d="M20 22 Q30 18 40 22" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="none"/><ellipse cx="18" cy="34" rx="5" ry="3" fill="#fda4af" transform="rotate(-20,18,34)"/><ellipse cx="42" cy="34" rx="5" ry="3" fill="#fda4af" transform="rotate(20,42,34)"/><circle cx="30" cy="14" r="4" fill="#fecdd3"/></svg>`,
+  dress_star:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ds" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f5f3ff"/><stop offset="100%" stop-color="#ede9fe"/></linearGradient></defs><rect width="60" height="70" fill="url(#ds)" rx="8"/><path d="M30 6 Q21 11 17 20 L8 62 L52 62 L43 20 Q39 11 30 6Z" fill="#a855f7" opacity="0.75"/><path d="M30 6 Q21 11 17 20 L8 62 L52 62 L43 20 Q39 11 30 6Z" fill="none" stroke="#c084fc" stroke-width="1.5"/><polygon points="30,22 31.5,27 36.5,27 32.5,30 34,35 30,32 26,35 27.5,30 23.5,27 28.5,27" fill="#fbbf24" opacity="0.9"/><circle cx="16" cy="42" r="3" fill="#c084fc" opacity="0.7"/><circle cx="44" cy="40" r="3" fill="#c084fc" opacity="0.7"/><circle cx="30" cy="52" r="2.5" fill="#e9d5ff" opacity="0.8"/></svg>`,
+  dress_moon:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dm" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs><rect width="60" height="70" fill="url(#dm)" rx="8"/><path d="M30 6 Q20 12 16 22 L8 62 L52 62 L44 22 Q40 12 30 6Z" fill="#4338ca" opacity="0.85"/><circle cx="36" cy="18" r="7" fill="#fef9c3" opacity="0.9"/><circle cx="39" cy="16" r="5.5" fill="#312e81"/><circle cx="18" cy="38" r="2" fill="white" opacity="0.6"/><circle cx="42" cy="36" r="1.5" fill="white" opacity="0.5"/><circle cx="26" cy="50" r="1.5" fill="#a5b4fc" opacity="0.6"/><circle cx="38" cy="52" r="1.2" fill="white" opacity="0.5"/></svg>`,
+  dress_crystal:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ecfdf5"/><stop offset="100%" stop-color="#d1fae5"/></linearGradient></defs><rect width="60" height="70" fill="url(#dc)" rx="8"/><path d="M30 5 Q20 12 16 22 L8 62 L52 62 L44 22 Q40 12 30 5Z" fill="#10b981" opacity="0.7"/><polygon points="30,10 34,20 44,20 36,26 39,36 30,30 21,36 24,26 16,20 26,20" fill="rgba(255,255,255,0.8)"/><polygon points="30,13 33,20.5 40.5,20.5 34.8,24.8 37,32 30,28 23,32 25.2,24.8 19.5,20.5 27,20.5" fill="#6ee7b7"/><circle cx="30" cy="22" r="4" fill="white" opacity="0.9"/></svg>`,
+
+  hat_flower:`<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="50" fill="#fdf4ff" rx="8"/><ellipse cx="30" cy="42" rx="24" ry="5" fill="#c084fc" opacity="0.5"/><ellipse cx="30" cy="36" rx="20" ry="10" fill="#a855f7" opacity="0.8"/><g transform="translate(30,22)"><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#f472b6" transform="rotate(0)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fda4af" transform="rotate(72)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#f472b6" transform="rotate(144)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#fda4af" transform="rotate(216)"/><ellipse cx="0" cy="-8" rx="7" ry="5" fill="#f472b6" transform="rotate(288)"/><circle cx="0" cy="0" r="5" fill="#be185d"/><circle cx="0" cy="0" r="3" fill="#fce7f3"/></g></svg>`,
+  hat_witch:`<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="60" fill="#1e1b4b" rx="8"/><ellipse cx="30" cy="52" rx="26" ry="6" fill="#312e81"/><ellipse cx="30" cy="46" rx="18" ry="8" fill="#4338ca"/><path d="M30 8 L18 44 L42 44 Z" fill="#6d28d9"/><path d="M30 8 L18 44 L42 44 Z" fill="none" stroke="#a78bfa" stroke-width="1"/><path d="M18 44 Q30 40 42 44" stroke="#c4b5fd" stroke-width="1.5" fill="none"/><circle cx="30" cy="30" r="3" fill="#fbbf24" opacity="0.8"/><circle cx="22" cy="20" r="1.5" fill="white" opacity="0.5"/><circle cx="38" cy="18" r="1.5" fill="white" opacity="0.5"/></svg>`,
+  hat_tiara:`<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#fff0f6" rx="8"/><path d="M6 32 Q15 14 30 8 Q45 14 54 32Z" fill="none" stroke="#e879f9" stroke-width="2.5"/><circle cx="30" cy="8" r="6" fill="#f0abfc"/><circle cx="30" cy="8" r="3.5" fill="#e879f9"/><circle cx="30" cy="8" r="1.5" fill="white"/><circle cx="14" cy="22" r="4" fill="#f0abfc" opacity="0.8"/><circle cx="46" cy="22" r="4" fill="#f0abfc" opacity="0.8"/><circle cx="22" cy="12" r="3" fill="#e879f9" opacity="0.7"/><circle cx="38" cy="12" r="3" fill="#e879f9" opacity="0.7"/></svg>`,
+  hat_starry:`<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="60" fill="#0f0f23" rx="8"/><ellipse cx="30" cy="54" rx="26" ry="5" fill="#1e1b4b"/><ellipse cx="30" cy="48" rx="20" ry="8" fill="#312e81"/><path d="M30 6 L17 46 L43 46 Z" fill="#4338ca"/><path d="M30 6 L17 46 L43 46 Z" fill="none" stroke="#818cf8" stroke-width="1"/><polygon points="30,16 31.5,21 36,21 32.5,24 34,29 30,26 26,29 27.5,24 24,21 28.5,21" fill="#fde047" opacity="0.9"/><circle cx="14" cy="20" r="1.2" fill="white" opacity="0.7"/><circle cx="46" cy="18" r="1.2" fill="white" opacity="0.7"/><circle cx="22" cy="30" r="1" fill="#a5b4fc" opacity="0.6"/></svg>`,
+
+  wand_rose:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#fff0f6" rx="4"/><rect x="8" y="18" width="4" height="50" rx="2" fill="#a855f7"/><rect x="9" y="18" width="1.5" height="50" fill="rgba(255,255,255,0.3)"/><g transform="translate(10,14)"><ellipse cx="0" cy="-7" rx="6" ry="4" fill="#f472b6" transform="rotate(0)"/><ellipse cx="0" cy="-7" rx="6" ry="4" fill="#fb7185" transform="rotate(72)"/><ellipse cx="0" cy="-7" rx="6" ry="4" fill="#f472b6" transform="rotate(144)"/><ellipse cx="0" cy="-7" rx="6" ry="4" fill="#fda4af" transform="rotate(216)"/><ellipse cx="0" cy="-7" rx="6" ry="4" fill="#f472b6" transform="rotate(288)"/><circle cx="0" cy="0" r="4.5" fill="#be185d"/><circle cx="0" cy="0" r="2.5" fill="#fce7f3"/></g></svg>`,
+  wand_moon:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#1e1b4b" rx="4"/><rect x="8" y="24" width="4" height="46" rx="2" fill="#4338ca"/><rect x="9" y="24" width="1.5" height="46" fill="rgba(255,255,255,0.2)"/><circle cx="13" cy="14" r="8" fill="#fef9c3" opacity="0.9"/><circle cx="16" cy="12" r="6.5" fill="#1e1b4b"/><circle cx="8" cy="20" r="1.5" fill="white" opacity="0.6"/></svg>`,
+  wand_rainbow:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#f5f3ff" rx="4"/><defs><linearGradient id="wst" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#f87171"/><stop offset="25%" stop-color="#facc15"/><stop offset="50%" stop-color="#4ade80"/><stop offset="75%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#c084fc"/></linearGradient></defs><rect x="8" y="18" width="4" height="50" rx="2" fill="url(#wst)"/><circle cx="10" cy="12" r="8" fill="#fef9c3"/><circle cx="10" cy="12" r="5" fill="white"/><circle cx="10" cy="12" r="2.5" fill="#fbbf24"/></svg>`,
+  wand_cosmos:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#0f0f23" rx="4"/><rect x="8" y="20" width="4" height="50" rx="2" fill="#6d28d9"/><rect x="9" y="20" width="1.5" height="50" fill="rgba(255,255,255,0.15)"/><circle cx="10" cy="13" r="9" fill="rgba(99,102,241,0.3)" stroke="#818cf8" stroke-width="1"/><polygon points="10,5 11.5,10 16.5,10 12.5,13.5 14,18.5 10,15.5 6,18.5 7.5,13.5 3.5,10 8.5,10" fill="#fde047"/><polygon points="10,6.5 11.2,10.5 15,10.5 12,13 13.2,17 10,14.5 6.8,17 8,13 5,10.5 8.8,10.5" fill="#fef9c3"/></svg>`,
+
+  acc_star:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#fefce8" rx="8"/><circle cx="25" cy="28" r="16" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,3"/><polygon points="25,10 27,18 35,18 29,23 31,31 25,26 19,31 21,23 15,18 23,18" fill="#fbbf24"/><polygon points="25,12 26.5,18.5 33,18.5 28,22.5 29.5,29 25,25.5 20.5,29 22,22.5 17,18.5 23.5,18.5" fill="#fef08a"/><circle cx="25" cy="20" r="3" fill="white"/></svg>`,
+  acc_heart:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#fff0f6" rx="8"/><path d="M25,38 L8,22 Q4,12 13,8 Q20,4 24,14 L25,17 L26,14 Q30,4 37,8 Q46,12 42,22 Z" fill="#f472b6" opacity="0.8"/><path d="M25,38 L8,22 Q4,12 13,8 Q20,4 24,14 L25,17 L26,14 Q30,4 37,8 Q46,12 42,22 Z" fill="none" stroke="#be185d" stroke-width="1.5"/><path d="M15,14 Q18,10 22,12" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="25" cy="26" r="5" fill="rgba(255,255,255,0.4)"/></svg>`,
+  acc_fairy:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#ecfdf5" rx="8"/><path d="M25 25 Q10 18 6 10 Q8 4 14 6 Q20 8 23 20Z" fill="rgba(255,255,255,0.85)" stroke="#6ee7b7" stroke-width="1.2"/><path d="M25 25 Q40 18 44 10 Q42 4 36 6 Q30 8 27 20Z" fill="rgba(255,255,255,0.85)" stroke="#6ee7b7" stroke-width="1.2"/><circle cx="25" cy="25" r="5" fill="#34d399"/><circle cx="25" cy="25" r="3" fill="#a7f3d0"/><circle cx="25" cy="25" r="1.5" fill="white"/><circle cx="12" cy="12" r="2" fill="#6ee7b7" opacity="0.6"/><circle cx="38" cy="12" r="2" fill="#6ee7b7" opacity="0.6"/></svg>`,
+  acc_legend:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="alg" cx="50%" cy="50%"><stop offset="0%" stop-color="#fefce8"/><stop offset="100%" stop-color="#fef08a"/></radialGradient></defs><rect width="50" height="50" fill="url(#alg)" rx="8"/><circle cx="25" cy="25" r="18" fill="none" stroke="#f59e0b" stroke-width="1.5"/><circle cx="25" cy="25" r="12" fill="#fbbf24" opacity="0.3"/><polygon points="25,10 27,19 36,19 29,24.5 31.5,33.5 25,28.5 18.5,33.5 21,24.5 14,19 23,19" fill="#f59e0b"/><polygon points="25,12 26.5,19.5 34,19.5 28,24 30,32 25,28 20,32 22,24 16,19.5 23.5,19.5" fill="#fef08a"/><circle cx="25" cy="22" r="4" fill="white"/><circle cx="25" cy="22" r="2" fill="#fbbf24"/></svg>`,
+  dress_sakura:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dsk" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fda4af"/></linearGradient></defs><rect width="60" height="70" fill="url(#dsk)" rx="8"/><path d="M30 6 Q20 12 16 22 L8 62 L52 62 L44 22 Q40 12 30 6Z" fill="#f472b6" opacity="0.8"/><g transform="translate(14,24) scale(0.8)"><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fda4af" transform="rotate(0)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fecdd3" transform="rotate(72)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fda4af" transform="rotate(144)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fecdd3" transform="rotate(216)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fda4af" transform="rotate(288)"/><circle cx="0" cy="0" r="3" fill="#be185d"/></g><g transform="translate(46,30) scale(0.7)"><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fda4af" transform="rotate(0)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fecdd3" transform="rotate(72)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fda4af" transform="rotate(144)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fecdd3" transform="rotate(216)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fda4af" transform="rotate(288)"/><circle cx="0" cy="0" r="3" fill="#be185d"/></g><ellipse cx="30" cy="14" rx="5" ry="3" fill="#fbcfe8"/></svg>`,
+  dress_ocean:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="doc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#eff6ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient></defs><rect width="60" height="70" fill="url(#doc)" rx="8"/><path d="M30 6 Q20 12 16 22 L8 62 L52 62 L44 22 Q40 12 30 6Z" fill="#3b82f6" opacity="0.75"/><path d="M8 46 Q18 42 28 46 Q38 50 48 46 Q54 44 52 50 L8 56Z" fill="rgba(255,255,255,0.5)"/><path d="M8 52 Q18 48 28 52 Q38 56 48 52 Q54 50 52 56 L8 62Z" fill="rgba(255,255,255,0.3)"/><circle cx="30" cy="16" r="5" fill="#93c5fd"/><circle cx="30" cy="16" r="3" fill="white" opacity="0.8"/></svg>`,
+  dress_flame:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dfl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff7ed"/><stop offset="100%" stop-color="#fed7aa"/></linearGradient></defs><rect width="60" height="70" fill="url(#dfl)" rx="8"/><path d="M30 6 Q20 12 16 22 L8 62 L52 62 L44 22 Q40 12 30 6Z" fill="#f97316" opacity="0.8"/><path d="M20 42 Q24 32 30 36 Q36 32 40 42 Q44 52 30 58 Q16 52 20 42Z" fill="#fbbf24" opacity="0.7"/><path d="M24 46 Q27 38 30 42 Q33 38 36 46 Q38 52 30 55 Q22 52 24 46Z" fill="#fef3c7" opacity="0.9"/></svg>`,
+  dress_cloud:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dcl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient></defs><rect width="60" height="70" fill="url(#dcl)" rx="8"/><path d="M30 6 Q20 12 16 22 L8 62 L52 62 L44 22 Q40 12 30 6Z" fill="#94a3b8" opacity="0.6"/><circle cx="22" cy="26" r="7" fill="white" opacity="0.8"/><circle cx="32" cy="22" r="8" fill="white" opacity="0.8"/><circle cx="40" cy="26" r="7" fill="white" opacity="0.8"/><rect x="15" y="26" width="30" height="10" fill="white" opacity="0.8"/></svg>`,
+  // 追加ぼうし
+  hat_beret:`<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="50" fill="#fdf4ff" rx="8"/><ellipse cx="30" cy="42" rx="24" ry="5" fill="#c084fc" opacity="0.4"/><ellipse cx="30" cy="28" rx="22" ry="14" fill="#a855f7" opacity="0.85"/><ellipse cx="30" cy="26" rx="14" ry="9" fill="#c084fc"/><circle cx="30" cy="20" r="4" fill="#fbbf24"/><circle cx="30" cy="20" r="2.5" fill="#fef9c3"/></svg>`,
+  hat_ribbon:`<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="50" fill="#fff0f6" rx="8"/><ellipse cx="30" cy="42" rx="24" ry="5" fill="#f472b6" opacity="0.3"/><ellipse cx="30" cy="30" rx="22" ry="12" fill="#ec4899" opacity="0.8"/><path d="M30 24 Q16 16 10 22 Q16 28 30 24Z" fill="#f472b6"/><path d="M30 24 Q44 16 50 22 Q44 28 30 24Z" fill="#f472b6"/><circle cx="30" cy="24" r="4" fill="#be185d"/><circle cx="30" cy="24" r="2.5" fill="#fce7f3"/></svg>`,
+  hat_crown:`<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="50" fill="#fefce8" rx="8"/><ellipse cx="30" cy="42" rx="24" ry="5" fill="#fbbf24" opacity="0.3"/><path d="M8 36 L8 22 L18 30 L30 10 L42 30 L52 22 L52 36Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="34" width="48" height="8" rx="3" fill="#f59e0b"/><circle cx="30" cy="20" r="5" fill="#f472b6"/><circle cx="16" cy="28" r="3.5" fill="#60a5fa"/><circle cx="44" cy="28" r="3.5" fill="#4ade80"/></svg>`,
+  hat_veil:`<svg viewBox="0 0 60 56" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="56" fill="#f0fdf4" rx="8"/><path d="M10 18 Q16 6 30 4 Q44 6 50 18 L50 22 Q44 20 30 20 Q16 20 10 22Z" fill="white" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 22 Q8 38 12 50 L20 44 Q26 38 30 40 Q34 38 40 44 L48 50 Q52 38 50 22" fill="rgba(255,255,255,0.6)" stroke="#a7f3d0" stroke-width="1"/><ellipse cx="30" cy="12" rx="8" ry="5" fill="white" stroke="#6ee7b7" stroke-width="1.5"/></svg>`,
+  // 追加つえ
+  wand_sakura:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#fff0f6" rx="4"/><rect x="8" y="22" width="4" height="48" rx="2" fill="#f472b6"/><g transform="translate(10,16)"><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fda4af" transform="rotate(0)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fecdd3" transform="rotate(72)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fda4af" transform="rotate(144)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fecdd3" transform="rotate(216)"/><ellipse cx="0" cy="-6" rx="5" ry="3.5" fill="#fda4af" transform="rotate(288)"/><circle cx="0" cy="0" r="4" fill="#be185d"/><circle cx="0" cy="0" r="2" fill="#fce7f3"/></g></svg>`,
+  wand_thunder:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#fffbeb" rx="4"/><rect x="8" y="22" width="4" height="48" rx="2" fill="#f59e0b"/><rect x="9" y="22" width="1.5" height="48" fill="rgba(255,255,255,0.3)"/><path d="M14 4 L8 16 L12 16 L6 30 L14 16 L10 16 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/><circle cx="10" cy="17" r="6" fill="rgba(251,191,36,0.2)"/></svg>`,
+  wand_ice:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#eff6ff" rx="4"/><rect x="8" y="22" width="4" height="48" rx="2" fill="#60a5fa"/><rect x="9" y="22" width="1.5" height="48" fill="rgba(255,255,255,0.3)"/><polygon points="10,4 11.5,9 16,9 12.5,12 14,17 10,14 6,17 7.5,12 4,9 8.5,9" fill="#bae6fd"/><polygon points="10,5.5 11.2,9.5 15,9.5 12,12 13.2,16 10,13.5 6.8,16 8,12 5,9.5 8.8,9.5" fill="white"/><line x1="10" y1="4" x2="10" y2="18" stroke="rgba(147,197,253,0.5)" stroke-width="0.5"/><line x1="4" y1="11" x2="16" y2="11" stroke="rgba(147,197,253,0.5)" stroke-width="0.5"/></svg>`,
+  wand_sun:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#fffbeb" rx="4"/><defs><linearGradient id="ws3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs><rect x="8" y="22" width="4" height="48" rx="2" fill="url(#ws3)"/><circle cx="10" cy="12" r="9" fill="rgba(251,191,36,0.2)"/><circle cx="10" cy="12" r="6" fill="#fde047"/><circle cx="10" cy="12" r="3.5" fill="#fef9c3"/><line x1="10" y1="2" x2="10" y2="5" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/><line x1="18" y1="12" x2="20" y2="12" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="12" x2="0" y2="12" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/><line x1="16.2" y1="5.8" x2="18" y2="4" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/><line x1="3.8" y1="5.8" x2="2" y2="4" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+  // 追加アクセ
+  acc_pearl:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#f8fafc" rx="8"/><path d="M10 30 Q25 22 40 30" stroke="#94a3b8" stroke-width="1.5" fill="none"/>${[0,1,2,3,4,5,6].map(i=>{const x=10+i*5;const y=30-Math.sin((i/6)*Math.PI)*6;return `<circle cx="${x}" cy="${y}" r="4" fill="white" stroke="#e2e8f0" stroke-width="1"/><circle cx="${x-0.5}" cy="${y-0.5}" r="1.2" fill="rgba(255,255,255,0.8)"/>`;}).join('')}</svg>`,
+  acc_crystal:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#eff6ff" rx="8"/><polygon points="25,8 30,20 42,20 32,28 36,40 25,33 14,40 18,28 8,20 20,20" fill="#60a5fa" opacity="0.7"/><polygon points="25,11 29,20.5 39,20.5 31.5,27 34.5,37 25,31 15.5,37 18.5,27 11,20.5 21,20.5" fill="#bfdbfe"/><circle cx="25" cy="22" r="4" fill="white" opacity="0.8"/></svg>`,
+  acc_butterfly:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#fdf4ff" rx="8"/><path d="M25 25 Q10 15 6 24 Q4 32 14 32 Q20 32 25 25Z" fill="#c084fc" opacity="0.8"/><path d="M25 25 Q40 15 44 24 Q46 32 36 32 Q30 32 25 25Z" fill="#f472b6" opacity="0.8"/><path d="M25 25 Q12 32 10 38 Q12 44 20 40 Q24 36 25 25Z" fill="#a855f7" opacity="0.7"/><path d="M25 25 Q38 32 40 38 Q38 44 30 40 Q26 36 25 25Z" fill="#ec4899" opacity="0.7"/><circle cx="25" cy="25" r="3" fill="#fbbf24"/></svg>`,
+  // 周回装備（絵文字で代用）
+  dress_galaxy:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#4338ca"/></linearGradient></defs><rect width="60" height="70" fill="url(#dg)" rx="8"/><path d="M30 6 Q20 12 16 22 L8 62 L52 62 L44 22 Q40 12 30 6Z" fill="#6d28d9" opacity="0.85"/><circle cx="20" cy="20" r="2" fill="white" opacity="0.8"/><circle cx="40" cy="15" r="1.5" fill="white" opacity="0.7"/><circle cx="15" cy="35" r="1.5" fill="#a5b4fc" opacity="0.8"/><circle cx="45" cy="40" r="2" fill="white" opacity="0.6"/><circle cx="30" cy="25" r="3" fill="#c4b5fd"/><polygon points="30,12 31.5,17 36,17 32.5,20 34,25 30,22 26,25 27.5,20 24,17 28.5,17" fill="#fde047" opacity="0.9"/></svg>`,
+  dress_divine:`<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dd" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fefce8"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs><rect width="60" height="70" fill="url(#dd)" rx="8"/><path d="M30 5 Q20 12 16 22 L8 62 L52 62 L44 22 Q40 12 30 5Z" fill="#f59e0b" opacity="0.7"/><ellipse cx="30" cy="14" rx="12" ry="8" fill="rgba(255,255,255,0.5)"/><polygon points="30,8 32,14 38,14 33,18 35,24 30,20 25,24 27,18 22,14 28,14" fill="white" opacity="0.9"/><circle cx="30" cy="15" r="4" fill="#fbbf24"/><circle cx="30" cy="15" r="2" fill="white"/></svg>`,
+  hat_galaxy:`<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="50" fill="#0f0f23" rx="8"/><ellipse cx="30" cy="44" rx="26" ry="5" fill="#1e1b4b"/><ellipse cx="30" cy="38" rx="20" ry="8" fill="#312e81"/><path d="M30 6 L17 38 L43 38 Z" fill="#4338ca"/><circle cx="22" cy="18" r="1.5" fill="white" opacity="0.7"/><circle cx="38" cy="14" r="1.5" fill="white" opacity="0.7"/><polygon points="30,8 31.5,13 36.5,13 32.5,16 34,21 30,18 26,21 27.5,16 23.5,13 28.5,13" fill="#fde047"/></svg>`,
+  hat_divine:`<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="50" fill="#fefce8" rx="8"/><ellipse cx="30" cy="44" rx="26" ry="5" fill="#fbbf24" opacity="0.4"/><path d="M8 38 L8 24 L18 32 L30 8 L42 32 L52 24 L52 38Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="36" width="48" height="8" rx="3" fill="#f59e0b"/><circle cx="30" cy="20" r="6" fill="#f472b6"/><circle cx="30" cy="20" r="4" fill="#fbcfe8"/><circle cx="30" cy="20" r="2" fill="white"/></svg>`,
+  wand_galaxy:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#0f0f23" rx="4"/><rect x="8" y="20" width="4" height="50" rx="2" fill="#4338ca"/><circle cx="10" cy="13" r="8" fill="rgba(99,102,241,0.3)" stroke="#818cf8" stroke-width="1"/><polygon points="10,5 11.5,10 16.5,10 12.5,13.5 14,18.5 10,15.5 6,18.5 7.5,13.5 3.5,10 8.5,10" fill="#fde047"/><circle cx="5" cy="30" r="1.2" fill="white" opacity="0.6"/><circle cx="15" cy="40" r="1" fill="#a5b4fc" opacity="0.7"/></svg>`,
+  wand_divine:`<svg viewBox="0 0 20 70" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="70" fill="#fffbeb" rx="4"/><defs><linearGradient id="wdv" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect x="8" y="20" width="4" height="50" rx="2" fill="url(#wdv)"/><circle cx="10" cy="10" r="9" fill="rgba(251,191,36,0.25)"/><polygon points="10,2 12,8 18,8 13.5,12 15.5,18 10,14 4.5,18 6.5,12 2,8 8,8" fill="#f59e0b"/><polygon points="10,3.5 11.5,8.5 16.5,8.5 12.5,12 14,17 10,14 6,17 7.5,12 3.5,8.5 8.5,8.5" fill="#fef9c3"/></svg>`,
+  acc_galaxy:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#0f0f23" rx="8"/><circle cx="25" cy="25" r="18" fill="none" stroke="#6d28d9" stroke-width="1.5"/><circle cx="25" cy="7" r="3" fill="#818cf8"/><circle cx="43" cy="25" r="3" fill="#818cf8"/><circle cx="25" cy="43" r="3" fill="#818cf8"/><circle cx="7" cy="25" r="3" fill="#818cf8"/><polygon points="25,12 26.5,18 32,18 27.5,21.5 29,27 25,24 21,27 22.5,21.5 18,18 23.5,18" fill="#fde047"/><circle cx="25" cy="20" r="3" fill="white" opacity="0.8"/></svg>`,
+  acc_divine:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="adv" cx="50%" cy="50%"><stop offset="0%" stop-color="#fefce8"/><stop offset="100%" stop-color="#fef08a"/></radialGradient></defs><rect width="50" height="50" fill="url(#adv)" rx="8"/><circle cx="25" cy="25" r="20" fill="none" stroke="#f59e0b" stroke-width="2"/><circle cx="25" cy="25" r="14" fill="rgba(251,191,36,0.2)"/><polygon points="25,8 27.5,18 38,18 30,24 33,34 25,28 17,34 20,24 12,18 22.5,18" fill="#f59e0b"/><polygon points="25,10 27,18.5 36,18.5 29,24 31.5,32.5 25,28 18.5,32.5 21,24 14,18.5 23,18.5" fill="#fef08a"/><circle cx="25" cy="20" r="5" fill="white"/><circle cx="25" cy="20" r="3" fill="#fbbf24"/></svg>`,
+  
+  acc_moon:`<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#1e1b4b" rx="8"/><path d="M12 28 L25 10 L38 28 L33 40 L17 40Z" fill="#4338ca" stroke="#818cf8" stroke-width="1"/><circle cx="28" cy="22" r="9" fill="#fef9c3"/><circle cx="32" cy="19" r="7" fill="#1e1b4b"/><circle cx="14" cy="38" r="2" fill="white" opacity="0.5"/><circle cx="36" cy="38" r="2" fill="white" opacity="0.5"/><circle cx="12" cy="14" r="1.5" fill="white" opacity="0.7"/></svg>`,
+
+  // ════ 周回解放カードSVG ════
+  mega_beam:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="62" fill="#f0f9ff"/>
+    <defs><linearGradient id="mb" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#f43f5e"/><stop offset="25%" stop-color="#f97316"/>
+      <stop offset="50%" stop-color="#eab308"/><stop offset="75%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient></defs>
+    <rect x="0" y="26" width="80" height="10" rx="5" fill="url(#mb)" opacity="0.9"/>
+    <rect x="0" y="29" width="80" height="4" rx="2" fill="white" opacity="0.5"/>
+    <ellipse cx="75" cy="31" rx="12" ry="12" fill="rgba(255,255,255,0.2)"/>
+    <circle cx="75" cy="31" r="8" fill="none" stroke="url(#mb)" stroke-width="3"/>
+    <circle cx="75" cy="31" r="4" fill="white" opacity="0.8"/>
+    <circle cx="5" cy="31" r="6" fill="#f43f5e" opacity="0.7"/>
+    <circle cx="5" cy="31" r="3" fill="white"/>
+    ${[...Array(5)].map((_,i)=>`<circle cx="${10+i*14}" cy="${28+Math.sin(i)*3}" r="2" fill="white" opacity="0.6"/>`).join('')}
+  </svg>`,
+
+  rainbow_shield:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="62" fill="#f0fdf4"/>
+    <path d="M40 8 L60 18 L60 38 Q60 52 40 58 Q20 52 20 38 L20 18 Z" fill="#bbf7d0" stroke="#22c55e" stroke-width="2"/>
+    <path d="M40 14 L55 22 L55 37 Q55 48 40 53 Q25 48 25 37 L25 22 Z" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+    <path d="M30 32 Q35 26 40 32 Q45 38 50 32" stroke="#f472b6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M30 38 Q35 32 40 38 Q45 44 50 38" stroke="#a78bfa" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="40" cy="28" r="5" fill="white" opacity="0.8"/>
+    <polygon points="40,24 41.5,27.5 45,27.5 42.5,30 43.5,33.5 40,31.5 36.5,33.5 37.5,30 35,27.5 38.5,27.5" fill="#fbbf24" opacity="0.9"/>
+  </svg>`,
+
+  star_burst:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="62" fill="#fff7ed"/>
+    <circle cx="40" cy="31" r="20" fill="rgba(251,191,36,0.15)"/>
+    <polygon points="40,8 43,22 57,22 46,31 50,45 40,36 30,45 34,31 23,22 37,22" fill="#fbbf24" opacity="0.9"/>
+    <polygon points="40,12 42.5,22 54,22 45,29 48,40 40,34 32,40 35,29 26,22 37.5,22" fill="#fef08a"/>
+    <line x1="40" y1="4" x2="40" y2="10" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="60" y1="11" x2="55" y2="16" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+    <line x1="20" y1="11" x2="25" y2="16" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="62" cy="20" r="3" fill="#f43f5e" opacity="0.8"/>
+    <circle cx="18" cy="20" r="3" fill="#f43f5e" opacity="0.8"/>
+    <circle cx="40" cy="55" r="3" fill="#f97316" opacity="0.7"/>
+  </svg>`,
+
+  infinity_wand:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="62" fill="#fdf4ff"/>
+    <rect x="37" y="10" width="6" height="42" rx="3" fill="linear-gradient(#c084fc,#6d28d9)"/>
+    <rect x="37" y="10" width="6" height="42" rx="3" fill="#7c3aed"/>
+    <rect x="38" y="10" width="2" height="42" rx="1" fill="rgba(255,255,255,0.35)"/>
+    <path d="M28 20 Q20 14 18 20 Q16 26 24 26 Q32 26 32 20 Q32 14 40 14 Q48 14 48 20 Q48 26 56 26 Q64 26 62 20 Q60 14 52 20" stroke="#c084fc" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="40" cy="8" r="8" fill="rgba(192,132,252,0.3)"/>
+    <circle cx="40" cy="8" r="5" fill="#a855f7"/>
+    <circle cx="40" cy="8" r="3" fill="#e9d5ff"/>
+    <circle cx="40" cy="8" r="1.5" fill="white"/>
+    <circle cx="20" cy="48" r="2" fill="#c084fc" opacity="0.6"/>
+    <circle cx="60" cy="46" r="2" fill="#a855f7" opacity="0.6"/>
+  </svg>`,
+
+  goddess_aura:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="62" fill="#fffbeb"/>
+    <circle cx="40" cy="31" r="24" fill="rgba(251,191,36,0.1)"/>
+    <circle cx="40" cy="31" r="18" fill="rgba(251,191,36,0.15)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,3"/>
+    <circle cx="40" cy="31" r="12" fill="rgba(251,191,36,0.2)"/>
+    <polygon points="40,14 42.5,22 50,22 44,27 46.5,35 40,30 33.5,35 36,27 30,22 37.5,22" fill="#fbbf24"/>
+    <polygon points="40,17 42,23 48,23 43.5,26.5 45.5,33 40,29.5 34.5,33 36.5,26.5 32,23 38,23" fill="#fef9c3"/>
+    <circle cx="40" cy="31" r="4" fill="white" opacity="0.9"/>
+    <circle cx="20" cy="16" r="3" fill="#fbbf24" opacity="0.5"/>
+    <circle cx="60" cy="16" r="3" fill="#fbbf24" opacity="0.5"/>
+    <circle cx="16" cy="36" r="2" fill="#fbbf24" opacity="0.4"/>
+    <circle cx="64" cy="36" r="2" fill="#fbbf24" opacity="0.4"/>
+  </svg>`,
+
+  miracle_heal:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="62" fill="#fff0f6"/>
+    <circle cx="40" cy="31" r="22" fill="rgba(244,114,182,0.1)" stroke="#f472b6" stroke-width="1.5"/>
+    <path d="M40 16 L44 26 L54 26 L46 33 L49 43 L40 37 L31 43 L34 33 L26 26 L36 26 Z" fill="#fb7185" opacity="0.8"/>
+    <path d="M40 19 L43 27.5 L51.5 27.5 L45 33 L47.5 41 L40 36.5 L32.5 41 L35 33 L28.5 27.5 L37 27.5 Z" fill="#fda4af"/>
+    <rect x="36" y="24" width="8" height="14" rx="2" fill="white" opacity="0.8"/>
+    <rect x="33" y="28" width="14" height="6" rx="2" fill="white" opacity="0.8"/>
+    <circle cx="22" cy="18" r="4" fill="#fda4af" opacity="0.6"/>
+    <circle cx="58" cy="18" r="4" fill="#fda4af" opacity="0.6"/>
+    <circle cx="22" cy="44" r="3" fill="#f472b6" opacity="0.4"/>
+    <circle cx="58" cy="44" r="3" fill="#f472b6" opacity="0.4"/>
+  </svg>`,
+
+  absolute_zero:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="az" cx="50%" cy="50%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#bfdbfe"/></radialGradient></defs>
+    <rect width="80" height="62" fill="url(#az)"/>
+    <circle cx="40" cy="31" r="22" fill="rgba(147,197,253,0.3)" stroke="#60a5fa" stroke-width="1.5"/>
+    <line x1="40" y1="9" x2="40" y2="53" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="18" y1="20" x2="62" y2="42" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="62" y1="20" x2="18" y2="42" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="30" y1="12" x2="50" y2="50" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="50" y1="12" x2="30" y2="50" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="12" y1="31" x2="68" y2="31" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="40" cy="31" r="6" fill="white" opacity="0.9"/>
+    <circle cx="40" cy="31" r="3" fill="#bfdbfe"/>
+    <circle cx="40" cy="9" r="3" fill="#60a5fa"/><circle cx="40" cy="53" r="3" fill="#60a5fa"/>
+    <circle cx="18" cy="20" r="2.5" fill="#60a5fa"/><circle cx="62" cy="42" r="2.5" fill="#60a5fa"/>
+    <circle cx="62" cy="20" r="2.5" fill="#60a5fa"/><circle cx="18" cy="42" r="2.5" fill="#60a5fa"/>
+  </svg>`,
+
+  eternal_bloom:`<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="62" fill="#fdf2f8"/>
+    <g transform="translate(40,28) scale(1.4)">
+      <ellipse cx="0" cy="-10" rx="9" ry="6" fill="#f472b6" opacity="0.9" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-10" rx="9" ry="6" fill="#fb7185" opacity="0.85" transform="rotate(60)"/>
+      <ellipse cx="0" cy="-10" rx="9" ry="6" fill="#f472b6" opacity="0.9" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-10" rx="9" ry="6" fill="#fda4af" opacity="0.85" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-10" rx="9" ry="6" fill="#fb7185" opacity="0.9" transform="rotate(240)"/>
+      <ellipse cx="0" cy="-10" rx="9" ry="6" fill="#f472b6" opacity="0.85" transform="rotate(300)"/>
+      <circle cx="0" cy="0" r="7" fill="#be185d"/>
+      <circle cx="0" cy="0" r="4.5" fill="#f472b6"/>
+      <circle cx="-1" cy="-1" r="2" fill="rgba(255,255,255,0.6)"/>
+    </g>
+    <polygon points="40,4 41.5,9 46,9 42.5,12 44,17 40,14 36,17 37.5,12 34,9 38.5,9" fill="#fbbf24" opacity="0.8"/>
+    <circle cx="16" cy="50" r="4" fill="#fda4af" opacity="0.5"/>
+    <circle cx="64" cy="50" r="4" fill="#fda4af" opacity="0.5"/>
+    <circle cx="12" cy="22" r="3" fill="#f472b6" opacity="0.4"/>
+    <circle cx="68" cy="22" r="3" fill="#f472b6" opacity="0.4"/>
+  </svg>`,
+
+};
+
+// プレイヤーSVG（装備反映）
+function getCharSVG(equip) {
+  const d = equip.dress || 'none';
+  const h = equip.hat   || 'none';
+  const w = equip.wand  || 'none';
+  const a = equip.acc   || 'none';
+
+  // ドレス → スカート色・ボディ色
+  const colors = {
+    dress_pink:   ['#f472b6','#fce7f3'],
+    dress_star:   ['#a855f7','#f5f3ff'],
+    dress_moon:   ['#4338ca','#c7d2fe'],
+    dress_crystal:['#10b981','#ecfdf5'],
+    dress_sakura: ['#fb7185','#fce7f3'],
+    dress_ocean:  ['#3b82f6','#eff6ff'],
+    dress_flame:  ['#f97316','#fff7ed'],
+    dress_cloud:  ['#94a3b8','#f8fafc'],
+    none:         ['#ec4899','#fce7f3'],
+  };
+  const [c1,c2] = colors[d]||colors.none;
+
+  // 帽子 → SVG描画（絵文字より精細に）
+  const hatSVG = {
+    hat_flower: `<circle cx="50" cy="6" r="7" fill="#a855f7" opacity="0.9"/><ellipse cx="50" cy="2" rx="5" ry="3" fill="#f472b6" opacity="0.85"/><ellipse cx="50" cy="10" rx="5" ry="3" fill="#fda4af" opacity="0.75"/><ellipse cx="44" cy="6" rx="5" ry="3" fill="#f472b6" opacity="0.75" transform="rotate(-60,44,6)"/><ellipse cx="56" cy="6" rx="5" ry="3" fill="#fda4af" opacity="0.75" transform="rotate(60,56,6)"/><circle cx="50" cy="6" r="3" fill="#be185d"/>`,
+    hat_witch:  `<ellipse cx="50" cy="14" rx="18" ry="5" fill="#312e81"/><path d="M50 -2 L38 14 L62 14Z" fill="#4338ca"/><circle cx="50" cy="7" r="2.5" fill="#fbbf24" opacity="0.8"/>`,
+    hat_tiara:  `<path d="M34 8 Q42 2 50 0 Q58 2 66 8" fill="none" stroke="#f59e0b" stroke-width="2.5"/><circle cx="50" cy="0" r="4.5" fill="#f472b6"/><circle cx="38" cy="6" r="3" fill="#60a5fa"/><circle cx="62" cy="6" r="3" fill="#4ade80"/>`,
+    hat_starry: `<ellipse cx="50" cy="14" rx="18" ry="5" fill="#1e1b4b"/><path d="M50 -4 L40 14 L60 14Z" fill="#4338ca"/><polygon points="50,-4 51.5,1 56.5,1 52.5,4 54,9 50,6 46,9 47.5,4 43.5,1 48.5,1" fill="#fde047"/>`,
+    hat_beret:  `<ellipse cx="50" cy="8" rx="18" ry="10" fill="#a855f7" opacity="0.85"/><ellipse cx="50" cy="6" rx="12" ry="7" fill="#c084fc"/><circle cx="50" cy="2" r="3.5" fill="#fbbf24"/>`,
+    hat_ribbon: `<ellipse cx="50" cy="12" rx="18" ry="6" fill="#ec4899" opacity="0.85"/><path d="M50 6 Q36 -1 30 5 Q36 11 50 6Z" fill="#f472b6"/><path d="M50 6 Q64 -1 70 5 Q64 11 50 6Z" fill="#f472b6"/><circle cx="50" cy="6" r="3.5" fill="#be185d"/>`,
+    hat_crown:  `<path d="M32 12 L32 3 L40 8 L50 0 L60 8 L68 3 L68 12Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1"/><rect x="30" y="11" width="40" height="6" rx="2" fill="#f59e0b"/><circle cx="50" cy="5" r="3.5" fill="#f472b6"/>`,
+    hat_veil:   `<path d="M32 6 Q40 -2 50 -3 Q60 -2 68 6 L68 10 Q60 8 50 8 Q40 8 32 10Z" fill="rgba(255,255,255,0.9)" stroke="#a7f3d0" stroke-width="1"/>`,
+    none: '',
+  };
+
+  // ワンド → 右手に持つSVG
+  const wandSVG = {
+    wand_rose:    `<line x1="74" y1="60" x2="82" y2="90" stroke="#a855f7" stroke-width="3" stroke-linecap="round"/><circle cx="74" cy="58" r="5" fill="#f472b6"/><circle cx="74" cy="58" r="3" fill="#fce7f3"/>`,
+    wand_moon:    `<line x1="74" y1="60" x2="82" y2="90" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/><circle cx="77" cy="55" r="5" fill="#fef9c3"/><circle cx="80" cy="53" r="4" fill="#1e1b4b"/>`,
+    wand_rainbow: `<line x1="74" y1="60" x2="82" y2="90" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><circle cx="74" cy="58" r="5" fill="#fef9c3"/><circle cx="74" cy="58" r="3" fill="white"/>`,
+    wand_cosmos:  `<line x1="74" y1="60" x2="82" y2="90" stroke="#6d28d9" stroke-width="3" stroke-linecap="round"/><polygon points="74,50 75.5,55.5 81,55.5 76.5,59 78,64.5 74,61 70,64.5 71.5,59 67,55.5 72.5,55.5" fill="#fde047"/>`,
+    wand_sakura:  `<line x1="74" y1="60" x2="82" y2="90" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/><circle cx="74" cy="56" r="6" fill="#fda4af"/><circle cx="74" cy="56" r="3" fill="#be185d"/>`,
+    wand_thunder: `<line x1="74" y1="60" x2="82" y2="90" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><path d="M77 48 L72 58 L76 58 L71 68 L79 55 L75 55 Z" fill="#fbbf24"/>`,
+    wand_ice:     `<line x1="74" y1="60" x2="82" y2="90" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/><polygon points="74,48 75.5,54 81,54 76.5,57.5 78,63 74,60 70,63 71.5,57.5 67,54 72.5,54" fill="#bae6fd"/>`,
+    wand_sun:     `<line x1="74" y1="60" x2="82" y2="90" stroke="#f97316" stroke-width="3" stroke-linecap="round"/><circle cx="74" cy="54" r="7" fill="rgba(251,191,36,0.3)"/><circle cx="74" cy="54" r="5" fill="#fde047"/><circle cx="74" cy="54" r="2.5" fill="#fef9c3"/>`,
+    none: '',
+  };
+
+  // アクセ → 首元/装飾
+  const accSVG = {
+    acc_star:      `<circle cx="50" cy="40" r="3" fill="#fbbf24"/>`,
+    acc_heart:     `<path d="M50,43 L46,39 Q44,36 47,35 Q50,34 50,37 Q50,34 53,35 Q56,36 54,39 Z" fill="#f43f5e"/>`,
+    acc_fairy:     `<path d="M50 38 Q42 34 38 38" stroke="#6ee7b7" stroke-width="1.5" fill="none"/><path d="M50 38 Q58 34 62 38" stroke="#6ee7b7" stroke-width="1.5" fill="none"/>`,
+    acc_legend:    `<polygon points="50,35 51.2,39 55,39 52,41.5 53.2,45.5 50,43 46.8,45.5 48,41.5 45,39 48.8,39" fill="#fbbf24"/>`,
+    acc_pearl:     `<ellipse cx="50" cy="41" rx="10" ry="2" fill="none" stroke="#94a3b8" stroke-width="0.8"/><circle cx="44" cy="41" r="2" fill="white"/><circle cx="50" cy="40" r="2.5" fill="white"/><circle cx="56" cy="41" r="2" fill="white"/>`,
+    acc_crystal:   `<polygon points="50,35 52,40 57,40 53,43 54.5,48 50,45 45.5,48 47,43 43,40 48,40" fill="#60a5fa" opacity="0.7"/>`,
+    acc_butterfly: `<path d="M50 42 Q42 36 38 40 Q40 44 50 42Z" fill="#c084fc" opacity="0.8"/><path d="M50 42 Q58 36 62 40 Q60 44 50 42Z" fill="#f472b6" opacity="0.8"/>`,
+    acc_moon:      `<path d="M44 38 Q50 34 56 38" stroke="#818cf8" stroke-width="1.5" fill="none"/><circle cx="53" cy="35" r="3.5" fill="#fef9c3"/><circle cx="55" cy="34" r="2.5" fill="#1e1b4b"/>`,
+    none: '',
+  };
+  return `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="122" rx="28" ry="6" fill="rgba(236,72,153,0.1)"/>
+    <!-- スカート -->
+    <path d="M35 68 Q20 80 14 120 L86 120 Q80 80 65 68Z" fill="${c1}" opacity="0.85"/>
+    <path d="M35 68 Q20 82 15 120 L85 120 Q80 82 65 68Z" fill="none" stroke="${c1}" stroke-width="1" opacity="0.5"/>
+    <!-- スカート装飾 -->
+    <path d="M22 96 Q36 90 50 94 Q64 98 78 92" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none"/>
+    <!-- ウエスト -->
+    <ellipse cx="50" cy="68" rx="15" ry="5" fill="${c1}"/>
+    <!-- ボディ -->
+    <ellipse cx="50" cy="52" rx="14" ry="20" fill="${c2}"/>
+    <path d="M36 52 Q50 48 64 52" stroke="${c1}" stroke-width="1.5" fill="none"/>
+    <!-- アクセサリー -->
+    ${accSVG[a]||''}
+    <!-- 首 -->
+    <rect x="46" y="32" width="8" height="10" rx="4" fill="#fde68a"/>
+    <!-- 顔 -->
+    <circle cx="50" cy="26" r="16" fill="#fde68a"/>
+    <circle cx="50" cy="26" r="14" fill="#fef3c7"/>
+    <!-- 目 -->
+    <ellipse cx="44" cy="25" rx="3" ry="3.5" fill="white"/>
+    <ellipse cx="56" cy="25" rx="3" ry="3.5" fill="white"/>
+    <circle cx="44.5" cy="25.5" r="2" fill="#92400e"/>
+    <circle cx="56.5" cy="25.5" r="2" fill="#92400e"/>
+    <circle cx="45" cy="24.5" r="0.8" fill="white"/>
+    <circle cx="57" cy="24.5" r="0.8" fill="white"/>
+    <!-- ほっぺ -->
+    <ellipse cx="40" cy="30" rx="4" ry="2.5" fill="#fda4af" opacity="0.5"/>
+    <ellipse cx="60" cy="30" rx="4" ry="2.5" fill="#fda4af" opacity="0.5"/>
+    <!-- 口 -->
+    <path d="M46 32 Q50 35 54 32" stroke="#f97316" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <!-- 髪 -->
+    <path d="M34 22 Q34 8 50 6 Q66 8 66 22 Q62 16 50 14 Q38 16 34 22Z" fill="#d97706"/>
+    <path d="M34 22 Q30 30 32 38" fill="#d97706"/>
+    <path d="M66 22 Q70 30 68 38" fill="#d97706"/>
+    <path d="M34 18 Q30 14 34 10 Q38 6 42 10" fill="#b45309"/>
+    <!-- 帽子（SVG） -->
+    ${hatSVG[h]||''}
+    <!-- ワンド（SVG） -->
+    ${wandSVG[w]||''}
+  </svg>`;
+}
+
+// 着せ替え画面
+let currentDressTab = 'dress';
+function showDressScreen() {
+  G._dressFromRest = false;
+  G._newEquip = false;  // 確認済みにする
+  renderDressScreen();
+  showScreen('dressScreen');
+}
+
+function renderDressScreen() {
+  const p = G.player;
+  const equip = p.equip || {};
+
+  // キャラプレビュー
+  document.getElementById('charPreviewSprite').innerHTML = getCharSVG(equip);
+
+  // ステータス表示
+  const stats = calcEquipStats(equip);
+  document.getElementById('equipStats').innerHTML = `
+    <div class="equip-stat-row"><span class="equip-stat-name">💖 HP</span><span class="equip-stat-val">${p.maxHp}${stats.hp?`<span class="bonus"> (+${stats.hp})</span>`:''}</span></div>
+    <div class="equip-stat-row"><span class="equip-stat-name">💜 まりょく</span><span class="equip-stat-val">${G.maxMana}max${stats.mp?`<span class="bonus"> +${stats.mp}</span>`:''}</span></div>
+    <div class="equip-stat-row"><span class="equip-stat-name">⚔ ちから</span><span class="equip-stat-val">${p.strength}${stats.strength?`<span class="bonus"> (+${stats.strength})</span>`:''}</span></div>
+    <div class="equip-stat-row"><span class="equip-stat-name">🛡 まもり</span><span class="equip-stat-val">${Math.floor(G.maxMana)}${stats.def?`<span class="bonus"> (+${stats.def})</span>`:''}</span></div>
+    ${equip.dress||equip.hat||equip.wand||equip.acc?`<div style="margin-top:6px;font-size:9px;color:var(--text3)">✨ とくしゅこうか：<br>${getSpecials(equip)}</div>`:''}
+  `;
+
+  // タブ
+  const tabs = document.getElementById('dressTabs');
+  tabs.innerHTML = EQUIP_CATS.map(cat=>`
+    <div class="dress-tab ${currentDressTab===cat.id?'active':''}" onclick="switchDressTab('${cat.id}')">
+      ${cat.label}
+      ${equip[cat.id]?'✓':''}
+    </div>
+  `).join('');
+
+  // 装備グリッド
+  const grid = document.getElementById('equipGrid');
+  const items = EQUIP_DB[currentDressTab] || [];
+  const owned = p.ownedEquip || [];
+  grid.innerHTML = items.map(item => {
+    const isOwned = owned.includes(item.id);
+    const isEquipped = equip[currentDressTab] === item.id;
+    const svgArt = EQUIP_SVG[item.art] || '';
+    return `<div class="equip-card ${isEquipped?'equipped':''} ${!isOwned?'style="opacity:0.45"':''}"
+      onclick="${isOwned?`equipItem('${currentDressTab}','${item.id}')`:''}"
+      style="${!isOwned?'opacity:0.4;cursor:not-allowed':''}"
+    >
+      <div class="equip-card-rarity rarity-${item.rarity}">${item.rarity==='normal'?'ふつう':item.rarity==='rare'?'レア':'でんせつ'}</div>
+      <div class="equip-card-art">${svgArt}</div>
+      <div class="equip-card-name">${item.name}</div>
+      <div class="equip-card-stats"><span class="plus">${item.desc}</span>${item.special?`<br>✨${item.special}`:''}</div>
+      ${!isOwned?`<div style="font-size:9px;color:var(--text3);margin-top:4px">🔒 みつかっていない</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function switchDressTab(tab) {
+  currentDressTab = tab;
+  renderDressScreen();
+}
+
+function equipItem(cat, itemId) {
+  const p = G.player;
+  if (!p.equip) p.equip = {};
+  const old = p.equip[cat];
+  if (old === itemId) {
+    // 解除
+    delete p.equip[cat];
+  } else {
+    p.equip[cat] = itemId;
+  }
+  applyEquipStats();
+  renderDressScreen();
+  updateHud();
+  floatText('そうびかえた！','var(--pink2)',innerWidth/2,innerHeight*.35);
+}
+
+function calcEquipStats(equip) {
+  const stats = {hp:0,mp:0,strength:0,def:0};
+  Object.values(equip||{}).forEach(eid => {
+    Object.values(EQUIP_DB).flat().forEach(item => {
+      if (item.id === eid) {
+        Object.entries(item.stats).forEach(([k,v]) => { stats[k] = (stats[k]||0)+v; });
+      }
+    });
+  });
+  return stats;
+}
+
+function applyEquipStats() {
+  const p = G.player;
+  const base_hp  = p.baseHp       || 80;
+  const base_str = p.baseStrength  || 0;
+  const base_def = p.baseDef       || 0;
+  const base_mana = 3 + (G._shopManaBonus||0); // 初期3 + ショップ購入分
+  const stats = calcEquipStats(p.equip||{});
+
+  // HP
+  const newMaxHp = base_hp + (stats.hp||0);
+  if(newMaxHp > p.maxHp) p.hp = Math.min(p.hp + (newMaxHp - p.maxHp), newMaxHp);
+  p.maxHp = newMaxHp;
+
+  // ちから
+  p.strength = base_str + (stats.strength||0);
+
+  // まもり（def）→ ダメージ軽減に使う
+  p.def = base_def + (stats.def||0);
+
+  // まりょくさいだい → G.maxMana に反映（上限6）
+  const mpBonus = Math.min(3, stats.mp||0); // 装備のmp値がそのまままりょく上昇（最大+3）
+  G.maxMana = Math.min(6, base_mana + mpBonus);
+  G.mana = Math.min(G.mana||G.maxMana, G.maxMana);
+}
+
+function getSpecials(equip) {
+  const specials = [];
+  Object.values(equip||{}).forEach(eid => {
+    Object.values(EQUIP_DB).flat().forEach(item => {
+      if (item.id === eid && item.special) specials.push(item.special);
+    });
+  });
+  return specials.join('、') || 'なし';
+}
+
+function hasSpecial(specialName) {
+  const equip = G.player?.equip || {};
+  return Object.values(equip).some(eid =>
+    Object.values(EQUIP_DB).flat().find(item => item.id===eid)?.special === specialName
+  );
+}
+
+function leaveDress() {
+  // 着替えは行動消費なし — 常にマップに戻るだけ
+  showScreen('mapScreen');renderMap();updateHud();
+}
+
+// 装備を入手する（戦闘報酬・イベントなど）
+function giveRandomEquip() {
+  const p = G.player;
+  if (!p.ownedEquip) p.ownedEquip = ['dress_pink','wand_rose']; // 初期装備
+  const allItems = Object.values(EQUIP_DB).flat();
+  const notOwned = allItems.filter(item => !p.ownedEquip.includes(item.id));
+  if (notOwned.length === 0) return null;
+  // フロアが進むほどレアが出やすい
+  const f = p.floor;
+  const pool = notOwned.filter(item =>
+    (item.rarity==='normal') ||
+    (item.rarity==='rare' && f>=2) ||
+    (item.rarity==='legend' && f>=6)
+  );
+  if (pool.length === 0) return null;
+  const item = pool[Math.floor(Math.random()*pool.length)];
+  p.ownedEquip.push(item.id);
+  G._newEquip = true;  // 未確認の新装備あり
+  return item;
+}
+
+
+
+// ════════════════════════════════════════════════════
+//  AUTO PLAY ENGINE
+// ════════════════════════════════════════════════════
+let autoPlay = false;
+let autoTimer = null;
+const AUTO_SPEEDS = [
+  {label:'ゆっくり', delay:2200},
+  {label:'ふつう',   delay:1100},
+  {label:'はやい',   delay:400},
+];
+let autoSpeedIdx = 1; // ふつう
+
+function toggleAuto() {
+  autoPlay = !autoPlay;
+  const btn = document.getElementById('autoBtn');
+  const badge = document.getElementById('autoBadge');
+  const speedBtn = document.getElementById('autoSpeedBtn');
+  if (autoPlay) {
+    btn.classList.add('active');
+    btn.textContent = '⏹ ていし';
+    badge.classList.add('show');
+    speedBtn.style.display = '';
+    autoLog('じどうプレイをはじめます！');
+    scheduleAuto();
+  } else {
+    btn.classList.remove('active');
+    btn.textContent = '🤖 じどうプレイ';
+    badge.classList.remove('show');
+    speedBtn.style.display = 'none';
+    document.getElementById('autoLog').classList.remove('show');
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  }
+}
+
+function cycleSpeed() {
+  autoSpeedIdx = (autoSpeedIdx + 1) % AUTO_SPEEDS.length;
+  const s = AUTO_SPEEDS[autoSpeedIdx];
+  document.getElementById('autoSpeedBtn').textContent = '⏩ ' + s.label;
+  autoLog('スピード: ' + s.label);
+}
+
+function autoLog(msg) {
+  const el = document.getElementById('autoLog');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function scheduleAuto() {
+  if (!autoPlay) return;
+  const delay = AUTO_SPEEDS[autoSpeedIdx].delay;
+  autoTimer = setTimeout(autoStep, delay);
+}
+
+function autoStep() {
+  if (!autoPlay) return;
+  const screen = document.querySelector('.screen.active');
+  if (!screen) { scheduleAuto(); return; }
+  const id = screen.id;
+
+  try {
+    if      (id === 'titleScreen')    { autoTitle(); }
+    else if (id === 'mapScreen')      { autoMap(); }
+    else if (id === 'battleScreen')   { autoBattle(); return; } // autoBattle自身がschedule管理
+    else if (id === 'rewardScreen')   { autoReward(); }
+    else if (id === 'shopScreen')     { autoShop(); }
+    else if (id === 'restScreen')     { autoRest(); }
+    else if (id === 'eventScreen')    { autoEvent(); }
+    else if (id === 'gameOverScreen') { autoGameOver(); return; }
+    else if (id === 'victoryScreen')  { autoVictory(); return; }
+    else if (id === 'dressScreen')    { leaveDress(); scheduleAuto(); }
+    else if (id === 'deckView' || document.getElementById('deckView')?.classList.contains('open')) {
+      closeDeck(); scheduleAuto();
+    }
+    else { scheduleAuto(); }
+  } catch(e) {
+    console.error('AutoPlay error:', e);
+    _autoBattlePlaying = false;
+    scheduleAuto();
+  }
+}
+
+function autoVictory() {
+  autoLog('🌟 ' + (G.cycle||1) + '周クリア！つぎの周へ！');
+  // showVictoryのonclick設定に依存せず直接処理
+  setTimeout(() => {
+    if (!autoPlay) return;
+    G.cycle = (G.cycle||1) + 1;
+    startGame(true);
+    scheduleAuto();
+  }, 2000);
+}
+
+// タイトル
+function autoTitle() {
+  autoLog('ぼうけんをはじめます！');
+  startGame();
+  scheduleAuto();
+}
+
+// マップ：利用可能なノードをAIが選ぶ
+// ── マップ選択：生存最優先ルーティング ──
+function autoMap() {
+  const available = [...document.querySelectorAll('.map-node.available')];
+  if (available.length === 0) { scheduleAuto(); return; }
+
+  const p = G.player;
+  const hpPct = p.hp / p.maxHp;
+  const row = G.currentMapRow;
+  const totalRows = G.mapRows.length;
+  const isBossNext = G.mapRows[row]?.some(n => n.type === 'boss');
+  const getType = n => [...n.classList].find(c => c.startsWith('node-'))?.replace('node-','') || 'monster';
+
+  // ── 基本方針 ──
+  // ① HPが非常に低い(35%未満) → 休憩 or ショップ最優先
+  // ② ボス直前行 → 休憩で回復してからボス
+  // ③ 通常行 → 戦闘を最優先（強くなるため）、HP余裕あればエリート
+  // ④ 戦闘がなければ次善の選択
+
+  const nodeScore = n => {
+    const t = getType(n);
+
+    // 死にそうなら回復最優先
+    if (hpPct < 0.3) {
+      if (t === 'rest')  return 10000;
+      if (t === 'shop')  return 8000;
+      if (t === 'event') return 1000;
+      if (t === 'monster') return 500; // 戦闘は避ける
+      if (t === 'elite')   return 100;
+      if (t === 'boss')    return 50;
+    }
+
+    // ボス直前行
+    if (isBossNext) {
+      if (t === 'boss') return 5000; // 避けられないので進む
+    }
+
+    // 前の行がボスマップ → 休憩優先で回復
+    const prevIsBossRow = row > 0 && G.mapRows[row-1]?.some(n => n.type === 'boss');
+    if (prevIsBossRow && hpPct < 0.8 && t === 'rest') return 9000;
+
+    // ── 通常行の優先度 ──
+    // カードを集めるため戦闘を積極的に選ぶ
+    if (t === 'monster') {
+      // HP十分あれば積極的に戦う
+      let s = hpPct > 0.6 ? 800 : hpPct > 0.4 ? 500 : 200;
+      return s;
+    }
+    if (t === 'elite') {
+      // エリートは報酬大きいがリスクも大きい
+      return hpPct > 0.75 ? 600 : hpPct > 0.55 ? 300 : 80;
+    }
+    if (t === 'rest') {
+      // HP低いほど休憩価値UP
+      return hpPct < 0.5 ? 700 : hpPct < 0.75 ? 400 : 150;
+    }
+    if (t === 'shop') {
+      return p.gold >= 50 ? 350 : 200;
+    }
+    if (t === 'event') {
+      // イベントは基本避ける（戦闘でカードを稼ぐほうが大事）
+      return 100;
+    }
+    if (t === 'boss') return 5000; // ボスは避けられない
+
+    return 200;
+  };
+
+  const chosen = available.reduce((best, n) => nodeScore(n) >= nodeScore(best) ? n : best, available[0]);
+  const t = getType(chosen);
+  const label = {monster:'⚔ たたかい',elite:'💀 つよいてき',boss:'👑 ボス',rest:'🌸 やすみ',shop:'🏪 おみせ',event:'✨ できごと'}[t] || t;
+  const cycleInfo=getCycleScale(G.cycle||1);autoLog('📍 ' + label + ' (HP:' + p.hp + '/' + p.maxHp + ') ' + (G.cycle>1?cycleInfo.label:''));
+  chosen.click();
+  scheduleAuto();
+}
+
+// ── バトル：ターン全体を計画してから実行 ──
+let _autoBattlePlaying = false;
+
+function autoBattle() {
+  if (!autoPlay) return;
+
+  // 戦闘終了済みチェック
+  const screen = document.querySelector('.screen.active');
+  if (!screen || screen.id !== 'battleScreen') { scheduleAuto(); return; }
+  if (!G.enemies || G.enemies.every(e => e.hp <= 0)) { scheduleAuto(); return; }
+
+  const btn = document.getElementById('endTurnBtn');
+  if (btn?.disabled) {
+    // 敵行動中 → ポーリングで待機
+    autoTimer = setTimeout(autoBattle, 200);
+    return;
+  }
+
+  // ターン実行
+  playBestCards();
+}
+
+// 1ターン分のカードを全部使い、終わったらscheduleAuto
+function playBestCards() {
+  if (!autoPlay) return;
+
+  // バトル画面以外に遷移済みなら終了
+  const screen = document.querySelector('.screen.active');
+  if (!screen || screen.id !== 'battleScreen') {
+    scheduleAuto();
+    return;
+  }
+
+  const btn = document.getElementById('endTurnBtn');
+  // ボタンがdisabled = 敵行動中 → 待機
+  if (btn?.disabled) {
+    autoTimer = setTimeout(playBestCards, 150);
+    return;
+  }
+
+  const p = G.player;
+  const enemy = G.enemies?.[0];
+
+  // 敵が死んでいたら終了（endBattleが走るのを待つ）
+  if (!enemy || enemy.hp <= 0) {
+    autoTimer = setTimeout(scheduleAuto, 600);
+    return;
+  }
+
+  const hpPct = p.hp / p.maxHp;
+  const nextDmg = (enemy.nextActionData?.act === 'attack')
+    ? Math.max(0, Math.floor(enemy.nextActionData.dmg + (enemy.strength||0)) - Math.floor((p.shield||0) * 0.5))
+    : 0;
+  const willDie = p.hp <= nextDmg;
+
+  // ── カードスコアリング ──
+  let bestIdx = -1, bestScore = -1;
+  G.player.hand.forEach((cardId, i) => {
+    const c = CARDS[cardId];
+    if (!c) return;
+    const cost = c.cost === 'X' ? G.mana : (typeof c.cost === 'number' ? c.cost : 99);
+    if (G.mana < cost) return;
+
+    const nums = [...c.desc.matchAll(/<b>(\d+)<\/b>/g)].map(m => parseInt(m[1]));
+    const baseDmg = nums[0] || 0;
+    const totalDmg = baseDmg + (p.strength || 0);
+    const shieldMatch = c.desc.match(/<b>(\d+)<\/b>まもり/);
+    const shieldVal = shieldMatch ? parseInt(shieldMatch[1]) : 0;
+
+    let score = 0;
+
+    // 死にそうなら防御・回復を最優先
+    if (willDie) {
+      if (c.id === 'misogi' || c.id === 'healing_light') { score = 900; }
+      else if (c.id === 'kekkai' || c.id === 'magic_barrier') { score = 850; }
+      else if (shieldVal >= nextDmg * 0.5) { score = 800; }
+      else if (c.type === 'skill' && shieldVal > 0) { score = 600 + shieldVal * 5; }
+      else { score = 10; }
+    } else {
+      // 通常時
+      if (c.id === 'misogi' || c.id === 'healing_light') {
+        score = hpPct < 0.35 ? 500 : hpPct < 0.6 ? 200 : 30;
+      } else if (c.id === 'kekkai' || c.id === 'magic_barrier') {
+        score = hpPct < 0.4 ? 300 : nextDmg > 0 ? 120 : 50;
+      } else if (c.type === 'skill' && shieldVal > 0) {
+        const cover = Math.min(shieldVal, nextDmg);
+        score = cover * 5 + shieldVal * (hpPct < 0.5 ? 3 : 1.2);
+        if (c.id === 'mirror_guard') score += 30;
+        if (c.id === 'flower_wave') score += 20;
+      } else if (c.type === 'power') {
+        score = p.floor < 6 ? 90 : 50;
+      } else if (c.type === 'attack') {
+        score = totalDmg * 2.2;
+        if (enemy.hp > 0 && enemy.hp <= totalDmg) score += 300;
+        if (c.cost === 'X') score = G.mana * 5 * 3;
+        if (hpPct > 0.6) score *= 1.4;
+      } else {
+        score = 40;
+      }
+    }
+
+    if (score > bestScore) { bestScore = score; bestIdx = i; }
+  });
+
+  if (bestIdx >= 0) {
+    const c = CARDS[G.player.hand[bestIdx]];
+    autoLog('🃏 ' + c.name + (willDie ? ' ⚠️' : ''));
+    playCard(bestIdx);
+    // カード使用後に少し待ってから次を判断
+    const delay = Math.max(AUTO_SPEEDS[autoSpeedIdx].delay * 0.5, 280);
+    autoTimer = setTimeout(playBestCards, delay);
+  } else {
+    // 使えるカードなし → ターン終了
+    autoLog('✨ ターンおわり (HP:' + p.hp + ')');
+    endTurn();
+    // endTurnのsetTimeout(300+500ms)完了後にautoBattleを再起動
+    autoTimer = setTimeout(autoBattle, 1000);
+  }
+}
+
+// ── 報酬：デッキバランスを考えて選択 ──
+function autoReward() {
+  const cards = document.querySelectorAll('#rewardCards .reward-card-wrap');
+  if (cards.length === 0) { skipReward(); scheduleAuto(); return; }
+
+  const p = G.player;
+  // デッキの現状を分析
+  const deckCards = p.deck.map(id => CARDS[id]).filter(Boolean);
+  const atkCount   = deckCards.filter(c => c.type==='attack').length;
+  const skillCount = deckCards.filter(c => c.type==='skill').length;
+  const needShield = skillCount < 4; // シールドが少ない
+  const needAtk    = atkCount < 5;   // 攻撃が少ない
+
+  let best = null, bestScore = -1;
+  cards.forEach(wrap => {
+    const el = wrap.querySelector('.card');
+    if (!el) return;
+    const isRare    = el.classList.contains('rare');
+    const isPower   = el.querySelector('.type-power');
+    const isSkill   = el.querySelector('.type-skill');
+    const isAttack  = el.querySelector('.type-attack');
+    const hasShield = el.querySelector('.card-desc')?.textContent?.includes('まもり');
+    const hasHeal   = el.querySelector('.card-desc')?.textContent?.includes('かいふく');
+
+    let s = 0;
+    if (isRare) s += 30;
+    if (isPower) s += 25; // パワーカードは永続効果で強い
+    if (isSkill && hasShield && needShield) s += 20;
+    if (isSkill && hasHeal) s += 15; // 回復は常に有用
+    if (isAttack && needAtk) s += 10;
+    if (s > bestScore) { bestScore = s; best = wrap; }
+  });
+
+  if (best) {
+    autoLog('🎁 ' + (best.querySelector('.card-name')?.textContent || 'カード') + ' をもらった');
+    best.click();
+  } else {
+    skipReward();
+  }
+  scheduleAuto();
+}
+
+// ── ショップ：優先度つきで賢く買い物 ──
+function autoShop() {
+  const p = G.player;
+  const hpPct = p.hp / p.maxHp;
+  const shopMana = G._shopManaBonus || 0;
+
+  // 優先度スコア（高いほど優先）
+  const itemScore = name => {
+    // まりょくのほうせき：最優先（ショップ購入分が3未満なら）
+    if (name.includes('まりょくのほうせき') && shopMana < 3) return 100;
+    // ちからのくすり：えいきゅう強化なので常に高優先
+    if (name.includes('ちからのくすり')) return 90;
+    // まもりのおまもり：さいだいHP増加で耐久UP
+    if (name.includes('まもりのおまもり')) return 80;
+    // かいふくやく：HP低いとき
+    if (hpPct < 0.5 && name.includes('かいふくやく')) return 95; // HP低い時は最最優先
+    if (hpPct < 0.75 && name.includes('かいふくやく')) return 70;
+    if (name.includes('かいふくやく')) return 30; // HP十分なら低め
+    // レアカード：ちから・まりょく・HPより後回し
+    if (name.includes('レアカード')) return 20;
+    // スターのこな：基本買わない（スターは温存）
+    if (name.includes('スターのこな')) return 5;
+    return 0;
+  };
+
+  const items = [...document.querySelectorAll('#shopGrid .shop-item:not(.sold)')];
+  const scored = items.map(el => ({
+    el,
+    name: el.querySelector('.shop-item-name')?.textContent || '',
+    cost: parseInt(el.querySelector('.shop-item-cost')?.textContent?.replace(/[^0-9]/g,'')) || 999,
+  })).sort((a,b) => itemScore(b.name) - itemScore(a.name));
+
+  let spent = 0;
+  for (const item of scored) {
+    if (item.cost > p.gold) continue;
+    if (itemScore(item.name) <= 0) continue;
+    item.el.click();
+    spent++;
+    autoLog('🛒 ' + item.name);
+    if (spent >= 3) break; // 最大3つまで（まりょく+ちから+HPをまとめて買える）
+  }
+
+  if (spent === 0) autoLog('🏪 買えるものなし');
+  leaveShop();
+  scheduleAuto();
+}
+
+// ── 休憩：状況に応じた最適行動 ──
+function autoRest() {
+  const p = G.player;
+  const hpPct = p.hp / p.maxHp;
+  const choices = [...document.querySelectorAll('.rest-choice')];
+  // HP50%未満なら回復、それ以上は基本きょうか優先
+  // デッキが15枚超えたらはずす（重い）
+  if (hpPct < 0.5) {
+    choices[0]?.click(); // やすむ
+    autoLog('💖 HP低い(' + p.hp + '/' + p.maxHp + ') → かいふく');
+  } else if (p.deck.length > 15) {
+    choices[2]?.click(); // カードはずす
+    autoLog('🗑️ デッキ' + p.deck.length + '枚 → カードはずす');
+  } else {
+    choices[1]?.click(); // きょうか（HP十分なら必ずきょうか）
+    autoLog('⬆️ HP十分(' + Math.floor(hpPct*100) + '%) → カードきょうか');
+  }
+  scheduleAuto();
+}
+
+// ── イベント：効果を読んでよりよい選択肢を選ぶ ──
+function autoEvent() {
+  const choices = [...document.querySelectorAll('.event-choice')];
+  if (choices.length === 0) { scheduleAuto(); return; }
+  const hpPct = G.player.hp / G.player.maxHp;
+
+  // 効果テキストからスコアリング
+  const effectScore = el => {
+    const eff = el.querySelector('.event-choice-effect')?.textContent || '';
+    const txt = el.querySelector('.event-choice-text')?.textContent || '';
+    // リスクを含む選択肢は状況次第
+    if (eff.includes('HP-') && hpPct < 0.5) return -10;
+    if (eff.includes('なにもなし')) return 5;  // 安全だが報酬なし
+    if (eff.includes('HP') && eff.includes('+')) return 30;
+    if (eff.includes('スター') || eff.includes('銭')) return 25;
+    if (eff.includes('ちから')) return 20;
+    if (eff.includes('ランダム')) return hpPct > 0.6 ? 15 : 2; // HP低いときはギャンブル回避
+    return 10;
+  };
+
+  const best = choices.reduce((a,b) => effectScore(a) >= effectScore(b) ? a : b);
+  autoLog('❓ ' + (best.querySelector('.event-choice-text')?.textContent || ''));
+  best.click();
+  scheduleAuto();
+}
+
+// ── ゲームオーバー：すぐに再スタート ──
+function autoGameOver() {
+  autoLog('💔 まけた… すぐに再チャレンジ！');
+  setTimeout(() => { if (autoPlay) { startGame(); scheduleAuto(); } }, 1200);
+}
+
+
+// 装備入手通知
+const EQUIP_ART_ICONS = {
+  dress_pink:'👗',dress_star:'⭐',dress_moon:'🌙',dress_crystal:'💎',
+  dress_sakura:'🌸',dress_ocean:'🌊',dress_flame:'🔥',dress_cloud:'☁️',
+  dress_galaxy:'🌌',dress_divine:'✨',
+  hat_flower:'🌺',hat_witch:'🎩',hat_tiara:'👑',hat_starry:'⭐',
+  hat_beret:'🪷',hat_ribbon:'🎀',hat_crown:'💛',hat_veil:'🤍',
+  hat_galaxy:'🌌',hat_divine:'👑',
+  wand_rose:'🌹',wand_moon:'🌙',wand_rainbow:'🌈',wand_cosmos:'🌀',
+  wand_sakura:'🌸',wand_thunder:'⚡',wand_ice:'❄️',wand_sun:'☀️',
+  wand_galaxy:'🌌',wand_divine:'✨',
+  acc_star:'💫',acc_heart:'💗',acc_fairy:'🧚',acc_legend:'🏆',
+  acc_pearl:'🤍',acc_crystal:'💎',acc_butterfly:'🦋',acc_moon:'🌛',
+  acc_galaxy:'🌌',acc_divine:'🌟',
+};
+
+function showEquipNotify(item, onClose) {
+  window._equipNotifyCallback = onClose || null;
+  const art = EQUIP_ART_ICONS[item.id] || '👗';
+  const rarityLabel = item.rarity==='normal'?'ふつう':item.rarity==='rare'?'✨ レア':'🌟 でんせつ';
+  const rarityColor = item.rarity==='normal'?'#f0fdf4;color:#059669':item.rarity==='rare'?'#fffbeb;color:#d97706':'linear-gradient(135deg,rgba(244,114,182,.2),rgba(192,132,252,.2));color:var(--pink2)';
+  // ステータス表示
+  const statsText = Object.entries(item.stats||{}).map(([k,v])=>{
+    const labels={hp:'💖 HP',strength:'⚔ ちから',def:'🛡 まもり',mp:'💜 まりょく'};
+    return `${labels[k]||k} <b>+${v}</b>`;
+  }).join('　');
+
+  document.getElementById('eqNotifyArt').textContent = art;
+  document.getElementById('eqNotifyName').textContent = item.name;
+  document.getElementById('eqNotifyRarity').textContent = rarityLabel;
+  document.getElementById('eqNotifyRarity').style.cssText = `background:${rarityColor};border:1.5px solid currentColor;font-size:11px;padding:2px 12px;border-radius:12px;font-weight:700;display:inline-block;margin-bottom:10px`;
+  document.getElementById('eqNotifyStats').innerHTML = statsText + (item.special ? `<br><span style="color:var(--lav2);font-size:11px">✨ ${item.special}</span>` : '');
+
+  document.getElementById('equipNotify').classList.add('show');
+}
+
+function closeEquipNotify() {
+  document.getElementById('equipNotify').classList.remove('show');
+  if (window._equipNotifyCallback) {
+    const cb = window._equipNotifyCallback;
+    window._equipNotifyCallback = null;
+    setTimeout(cb, 100);
+  }
+}
+
+// ── Screen ──
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // タイトル画面ではオートプレイUIを非表示、それ以外は表示
+  const ac=document.querySelector('.auto-controls');
+  if(ac) ac.style.display = id==='titleScreen' ? 'none' : 'flex';
+  if(id==='titleScreen'){
+    const ab=document.getElementById('autoBadge');
+    if(ab) ab.classList.remove('show');
+  }
+}
+
+
+</script>
+</body>
+</html>
